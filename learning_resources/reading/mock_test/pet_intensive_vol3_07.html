@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PET Intensive Vol03 07 | Reading Mock Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Interactive Elements */
+        .vocab-word.mode-result {
+            border-bottom: 2px dashed #c084fc;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            background-color: rgba(192, 132, 252, 0.1);
+        }
+        .vocab-word.mode-result:hover { background-color: rgba(192, 132, 252, 0.2); }
+        
+        .option-label { transition: all 0.2s ease; }
+        .explanation-box {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, opacity 0.3s ease; opacity: 0;
+        }
+        .explanation-box.open { max-height: 800px; opacity: 1; margin-top: 0.5rem; }
+
+        /* Tooltip */
+        #vocab-tooltip {
+            position: fixed; z-index: 50; width: 300px;
+            pointer-events: none; opacity: 0; transform: translateY(10px);
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        #vocab-tooltip.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        .custom-scrollbar-hide::-webkit-scrollbar { display: none; }
+        .custom-scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Highlight Feature (Locate) */
+        .highlight-target { transition: all 0.4s ease; border-radius: 4px; padding: 0 2px; }
+        .highlight-active { background-color: #fce7f3; color: #be185d; font-weight: bold; box-shadow: 0 0 0 2px #fbcfe8; }
+
+        /* User Highlighting Feature */
+        .user-hl { transition: background-color 0.2s ease; border-radius: 3px; padding: 0 2px; cursor: pointer; }
+        .user-hl:hover { filter: brightness(0.95); }
+        .user-hl-yellow { background-color: #fef08a; } /* bg-yellow-200 */
+        .user-hl-green { background-color: #bbf7d0; } /* bg-green-200 */
+        .user-hl-pink { background-color: #fbcfe8; } /* bg-pink-200 */
+        
+        ::selection { background-color: #e2e8f0; color: inherit; }
+
+        /* Drag and Drop styling */
+        .pool-item-active { border-color: #ec4899 !important; background-color: #fdf2f8 !important; }
+        .drop-zone { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+        
+        /* Cached DOM State Utilities */
+        .result-element { display: none; }
+        .is-result-mode .result-element { display: block; }
+        .is-result-mode .test-element { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen w-screen overflow-hidden flex flex-col relative">
+    <!-- Header -->
+    <header class="flex-none bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm z-10 relative">
+        <div class="flex items-center gap-3">
+            <div class="bg-pink-500 text-white font-bold p-2 rounded-lg text-sm tracking-wider">PET</div>
+            <h1 class="font-bold text-lg md:text-xl text-gray-800 hidden sm:block">IELTS Chan Truong <span class="font-normal text-gray-500">| Reading Mock Test</span></h1>
+        </div>
+
+        <div id="test-header-actions" class="hidden items-center gap-4">
+            <div class="flex items-center gap-2 bg-gray-100 px-4 py-1.5 rounded-full border border-gray-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="timer-display" class="font-mono font-bold text-lg text-gray-700">60:00</span>
+            </div>
+            <button id="btn-submit-header" class="bg-pink-500 hover:bg-pink-600 text-white px-5 py-1.5 rounded-full font-semibold transition-colors shadow-sm text-sm">
+                Submit Test
+            </button>
+        </div>
+    </header>
+
+    <!-- Start View -->
+    <div id="view-start" class="flex-auto overflow-y-auto flex flex-col items-center justify-center p-6 bg-gray-50">
+        <div class="max-w-2xl w-full text-center">
+            <div class="mb-6 flex justify-center text-pink-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">PET Intensive Vol03 07</h2>
+            <p class="text-gray-500 text-lg mb-8 uppercase tracking-widest font-medium">Academic Reading Module</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center shadow-sm">
+                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Duration</span>
+                    <span class="block text-2xl font-bold text-purple-600">60 Minutes</span>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center shadow-sm">
+                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Structure</span>
+                    <span class="block text-2xl font-bold text-purple-600">3 Passages</span>
+                </div>
+            </div>
+
+            <div class="bg-pink-50 p-6 rounded-2xl border border-pink-100 mb-8 text-left shadow-sm">
+                <h3 class="font-bold text-pink-700 mb-3 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                    Instructions
+                </h3>
+                <ul class="space-y-3 text-sm text-pink-800/80">
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> You have exactly 60 minutes to complete all 3 parts of the test.</li>
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> You can highlight text in both the passage and questions. The highlights will persist!</li>
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> Upon submission, you will receive a detailed score report and explanations.</li>
+                </ul>
+            </div>
+
+            <button id="btn-start" class="w-full sm:w-auto bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-12 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 text-lg">
+                Start Mock Test
+            </button>
+        </div>
+    </div>
+
+    <!-- Main View -->
+    <div id="view-main" class="hidden flex-auto flex flex-col overflow-hidden bg-white relative">
+        <!-- Result Banner -->
+        <div id="result-banner" class="hidden flex-none bg-gray-900 text-white p-4 md:px-8 flex-col sm:flex-row justify-between items-center gap-4 z-10 relative">
+            <div>
+                <h2 class="text-xl font-bold text-green-400">Mock Test Result</h2>
+                <p class="text-gray-400 text-sm">Review your performance and detailed explanations below.</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 text-center">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Raw Score</div>
+                    <div id="score-display" class="text-xl font-bold text-purple-400">--/40</div>
+                </div>
+                <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 text-center">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Time Used</div>
+                    <div id="time-taken-display" class="text-xl font-bold text-pink-400">--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav id="part-tabs" class="flex-none bg-gray-50 border-b border-gray-200 px-4 md:px-8 flex gap-1 pt-2 z-10 relative"></nav>
+
+        <!-- Split View -->
+        <div class="flex-auto flex flex-col md:flex-row overflow-hidden min-h-0 bg-white">
+            <!-- Left Pane: Passage -->
+            <div id="pane-passage" class="flex-1 overflow-y-auto p-4 md:p-8 border-b md:border-b-0 md:border-r border-gray-200 relative">
+                <div class="max-w-3xl mx-auto">
+                    <h2 id="passage-title" class="text-2xl font-bold text-gray-900 mb-6 pb-4 border-b border-gray-100 italic"></h2>
+                    <!-- Cached Passages Container -->
+                    <div id="passage-content-container" class="prose prose-purple max-w-none text-gray-700 leading-relaxed space-y-6"></div>
+                </div>
+            </div>
+
+            <!-- Right Pane: Questions -->
+            <div id="pane-questions" class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50 relative">
+                <div class="max-w-2xl mx-auto relative">
+                    <!-- Cached Questions Container -->
+                    <div id="questions-content-container" class="space-y-10 pb-20"></div>
+                    
+                    <div id="floating-submit-container" class="mt-12 text-center border-t border-gray-200 pt-8 hidden">
+                        <button id="btn-submit-bottom" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-10 rounded-2xl shadow-xl transition-all w-full sm:w-auto">
+                            Submit Complete Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigator -->
+        <div id="question-navigator" class="flex-none bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between z-20 shadow-lg relative">
+            <div class="flex items-center gap-3 overflow-x-auto flex-1 pb-1 custom-scrollbar-hide" id="navigator-scroll">
+                <span class="text-xs font-bold text-gray-400 whitespace-nowrap uppercase tracking-widest mr-2">Questions:</span>
+                <div id="navigator-grid" class="flex gap-2"></div>
+            </div>
+            <div id="navigator-legend" class="ml-4 pl-4 border-l border-gray-200 hidden md:flex items-center gap-4 text-[10px] text-gray-400 font-bold uppercase tracking-widest"></div>
+        </div>
+    </div>
+
+    <!-- Highlight Toolbar -->
+    <div id="highlight-toolbar" class="hidden fixed z-50 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.2)] border border-gray-200 rounded-lg p-1.5 flex gap-1.5 transition-opacity transform -translate-x-1/2 -translate-y-full mt-[-10px]">
+        <button class="hl-btn bg-[#fef08a] hover:bg-[#fde047] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="yellow" title="Highlight Yellow"></button>
+        <button class="hl-btn bg-[#bbf7d0] hover:bg-[#86efac] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="green" title="Highlight Green"></button>
+        <button class="hl-btn bg-[#fbcfe8] hover:bg-[#f9a8d4] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="pink" title="Highlight Pink"></button>
+        <div class="w-[1px] bg-gray-200 mx-0.5 my-1"></div>
+        <button class="hl-btn bg-white hover:bg-gray-100 text-gray-500 hover:text-red-500 w-7 h-7 rounded-md border border-gray-200 shadow-sm flex items-center justify-center transition-all" data-color="clear" title="Remove Highlight">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+        </button>
+    </div>
+
+    <!-- Vocab Tooltip -->
+    <div id="vocab-tooltip" class="bg-white rounded-2xl border border-gray-200 shadow-2xl p-0 overflow-hidden">
+        <div class="bg-purple-600 px-4 py-3 text-white flex justify-between items-center">
+            <div>
+                <h4 id="tt-word" class="font-bold text-lg leading-none">Word</h4>
+                <p id="tt-pron" class="text-purple-200 text-xs font-mono mt-1 italic">/pronunciation/</p>
+            </div>
+            <button id="btn-close-tooltip" class="text-purple-200 hover:text-white rounded-full p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            </button>
+        </div>
+        <div class="p-5 bg-white space-y-4">
+            <div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Tiếng Việt</span>
+                <p id="tt-vi" class="text-gray-900 font-bold text-sm"></p>
+            </div>
+            <div class="pt-3 border-t border-gray-100">
+                <span class="text-[10px] font-bold text-purple-400 uppercase tracking-widest block mb-1">Context</span>
+                <p id="tt-context" class="text-gray-600 text-sm leading-relaxed italic"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Submit Modal -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6 text-pink-500">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-center text-gray-900 mb-2">Finish Test?</h3>
+            <p id="modal-message" class="text-center text-gray-500 mb-8 px-4 leading-relaxed"></p>
+            <div class="flex gap-4">
+                <button id="btn-cancel-submit" class="flex-1 px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors">Resume</button>
+                <button id="btn-confirm-submit" class="flex-1 px-6 py-3 rounded-2xl bg-pink-500 text-white font-bold hover:bg-pink-600 transition-colors shadow-lg">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. MOCK DATA ---
+        // Question types: 'instruction' | 'radio' | 'inline_blanks' | 'drag_drop'.
+        // Evidence spans use id="loc_<questionId>" (extra spans: loc_<questionId>_alt).
+        // For typed blanks, separate accepted answers with | (e.g. "force|forces").
+        const TEST_DATA = {
+    "totalDurationSeconds": 3600,
+    "parts": [
+        {
+            "id": "part1",
+            "title": "Passage 1: The problems and benefits created by the spread of the water hyacinth in Kenya",
+            "passage": "<p class=\"mb-4\">Water hyacinth (Eichhornia crassipes), an <span class=\"vocab-word\" data-en=\"Aquatic\" data-vi=\"Thuộc về nước, sống dưới nước\" data-pron=\"/əˈkwætɪk/\" data-context=\"Liên quan đến hoặc sống trong nước\">aquatic</span> plant native to South America, first appeared in countries in Africa in the early 1900s. Scientists there called it the ‘world’s worst aquatic weed’, after it spread from the southernmost tip of Africa in the early 1900s and started <span class=\"vocab-word\" data-en=\"Obstructing\" data-vi=\"Cản trở, làm tắc nghẽn\" data-pron=\"/əbˈstrʌktɪŋ/\" data-context=\"Chặn đường khiến khó di chuyển\">obstructing</span> major dams and rivers.</p>\n<p class=\"mb-4\">In east Africa <span id=\"loc_p1_q1\" class=\"highlight-target\">the plant arrived with Belgian <span class=\"vocab-word\" data-en=\"Colonists\" data-vi=\"Người thực dân\" data-pron=\"/ˈkɒlənɪsts/\" data-context=\"Người đến định cư ở vùng đất mới do nước họ kiểm soát\">colonists</span> in Rwanda, who liked the look of its <span class=\"vocab-word\" data-en=\"Glossy\" data-vi=\"Bóng loáng\" data-pron=\"/ˈɡlɒsi/\" data-context=\"Có bề mặt sáng bóng\">glossy</span> leaves and delicate purple flowers floating in their ponds</span>. But by the 1980s, <span id=\"loc_p1_q2\" class=\"highlight-target\">it had ‘escaped’ out of the country via the Kagera river and made its way downstream to Lake Victoria</span>. <span id=\"loc_p1_q4\" class=\"highlight-target\">There, with no natural <span class=\"vocab-word\" data-en=\"Predators\" data-vi=\"Thiên địch, động vật săn mồi\" data-pron=\"/ˈpredətəz/\" data-context=\"Động vật săn và ăn động vật khác\">predators</span> and perfect temperature conditions, the plant began spreading in the open water, blocking fishing routes and providing a new <span class=\"vocab-word\" data-en=\"Habitat\" data-vi=\"Môi trường sống\" data-pron=\"/ˈhæbɪtæt/\" data-context=\"Nơi sinh vật sống tự nhiên\">habitat</span> for disease-carrying mosquitoes.</span></p>\n<p class=\"mb-4\">For the women who smoke fish from the lake to sell it has meant declining income, as <span id=\"loc_p1_q3\" class=\"highlight-target\">the boats that once brought the fish to shore by the hundreds struggle to <span class=\"vocab-word\" data-en=\"Navigate\" data-vi=\"Di chuyển, định hướng\" data-pron=\"/ˈnævɪɡeɪt/\" data-context=\"Tìm đường đi qua một khu vực\">navigate</span> through the mass of plants</span>. But water hyacinth isn’t their only headache. In order to smoke the fish that they buy, they must gather huge quantities of firewood, sometimes walking as far as 10km each way to collect enough to complete their work. And each day as they cook, they breathe in the thick, grey smoke. About three out of four families in Kenya depend on wood or charcoal to cook their daily meals, and the rate is even higher in rural areas, Kenya’s latest <span class=\"vocab-word\" data-en=\"Demographic\" data-vi=\"Thuộc nhân khẩu học\" data-pron=\"/ˌdeməˈɡræfɪk/\" data-context=\"Liên quan đến số liệu về dân cư\">demographic</span> and health survey shows. <span id=\"loc_p1_q5\" class=\"highlight-target\">Using <span class=\"vocab-word\" data-en=\"Solid fuels\" data-vi=\"Nhiên liệu rắn (củi, than)\" data-pron=\"/ˈsɒlɪd ˈfjuːəlz/\" data-context=\"Nhiên liệu ở dạng rắn như củi và than củi\">solid fuels</span> like these for cooking increases indoor pollution.</span> The World Health Organization estimates that about 14,300 Kenyans die annually as a result of <span class=\"vocab-word\" data-en=\"Indoor air pollution\" data-vi=\"Ô nhiễm không khí trong nhà\" data-pron=\"/ˈɪndɔː eə pəˈluːʃn/\" data-context=\"Không khí bẩn bên trong nhà ở\">indoor air pollution</span> – most of which is caused by cooking and heating sources.</p>\n<p class=\"mb-4\">Some years ago, on the shores of Lake Victoria, <span id=\"loc_p1_q6\" class=\"highlight-target\">huge piles of water hyacinth that villagers had taken out of the water in an attempt to clear it were a common sight</span>. But buried in those <span class=\"vocab-word\" data-en=\"Decaying\" data-vi=\"Đang phân hủy\" data-pron=\"/dɪˈkeɪɪŋ/\" data-context=\"Đang bị thối rữa dần\">decaying</span> waxy leaves was a <span class=\"vocab-word\" data-en=\"Renewable\" data-vi=\"Có thể tái tạo\" data-pron=\"/rɪˈnjuːəbl/\" data-context=\"Không bị cạn kiệt sau khi sử dụng\">renewable</span> energy gold mine. It turns out the floating plant isn’t just good at spreading – its <span class=\"vocab-word\" data-en=\"Foliage\" data-vi=\"Tán lá\" data-pron=\"/ˈfəʊliɪdʒ/\" data-context=\"Toàn bộ lá của cây\">foliage</span> also contains a high <span class=\"vocab-word\" data-en=\"Ratio\" data-vi=\"Tỷ lệ\" data-pron=\"/ˈreɪʃiəʊ/\" data-context=\"Mối quan hệ về số lượng giữa hai thứ\">ratio</span> of carbon to nitrogen. <span id=\"loc_p1_q7\" class=\"highlight-target\">It’s a magic combination that has <span class=\"vocab-word\" data-en=\"Captivated\" data-vi=\"Thu hút, làm say mê\" data-pron=\"/ˈkæptɪveɪtɪd/\" data-context=\"Làm ai đó vô cùng hứng thú\">captivated</span> researchers’ imaginations since as early as the 1980s when, across the world, they began to explore its potential as a <span class=\"vocab-word\" data-en=\"Biofuel\" data-vi=\"Nhiên liệu sinh học\" data-pron=\"/ˈbaɪəʊfjuːəl/\" data-context=\"Nhiên liệu làm từ thực vật hoặc chất thải sinh học\">biofuel</span>.</span> Just about 4kg of the dried plant would be enough to cater for a large family’s daily energy needs, early research predicted.</p>\n<p class=\"mb-4\">In 2014, Nigerian academics announced they had got better <span class=\"vocab-word\" data-en=\"Yields\" data-vi=\"Sản lượng\" data-pron=\"/jiːldz/\" data-context=\"Lượng sản phẩm thu được\">yields</span> of biofuel gas when they mixed the plant with chicken <span class=\"vocab-word\" data-en=\"Manure\" data-vi=\"Phân chuồng\" data-pron=\"/məˈnjʊə(r)/\" data-context=\"Phân động vật dùng để bón cây hoặc ủ khí\">manure</span>. A few years later, Kenyan scientists confirmed what their Nigerian peers and others had already found: manure worked to improve the process of converting the weed into gas.</p>\n<p class=\"mb-4\">In 2018, the technology came to a village on the shore of Lake Victoria, called Dunga. The project promised a two-for-one solution to the <span class=\"vocab-word\" data-en=\"Dual\" data-vi=\"Kép, hai mặt\" data-pron=\"/ˈdjuːəl/\" data-context=\"Gồm hai phần\">dual</span> <span class=\"vocab-word\" data-en=\"Menaces\" data-vi=\"Mối đe dọa\" data-pron=\"/ˈmenəsɪz/\" data-context=\"Những thứ gây nguy hiểm hoặc phiền toái\">menaces</span> of the water hyacinth and dependence on firewood. The community received a pair of donated biogas <span class=\"vocab-word\" data-en=\"Digesters\" data-vi=\"Bể ủ (phân hủy sinh học)\" data-pron=\"/daɪˈdʒestəz/\" data-context=\"Máy phân hủy chất hữu cơ để tạo khí\">digesters</span> – <span id=\"loc_p1_q8\" class=\"highlight-target\">machines that would transform a mix of water hyacinth and cow dung into biogas for cooking</span>.</p>\n<p class=\"mb-4\">The digesters work a bit like a stomach. The mixture goes in one end – think of it as a mouth – and <span id=\"loc_p1_q9\" class=\"highlight-target\">over the next 20 to 30 days, it goes through a fermentation process and breaks down</span>, giving off gas that comes out the other end. <span id=\"loc_p1_q10\" class=\"highlight-target\">From there, the <span class=\"vocab-word\" data-en=\"Clean-burning\" data-vi=\"Cháy sạch\" data-pron=\"/ˌkliːn ˈbɜːnɪŋ/\" data-context=\"Khi cháy không tạo nhiều khói bẩn\">clean-burning</span> gas is passed through pipes to the point of use</span>, just like traditional domestic gas. In Dunga, the machines produce enough gas to serve about 60% of the village’s population. It is used in domestic stoves and for other household tasks such as <span class=\"vocab-word\" data-en=\"Purifying\" data-vi=\"Làm sạch, lọc\" data-pron=\"/ˈpjʊərɪfaɪɪŋ/\" data-context=\"Loại bỏ chất bẩn khỏi nước\">purifying</span> water and <span class=\"vocab-word\" data-en=\"Incubating\" data-vi=\"Ấp (trứng)\" data-pron=\"/ˈɪnkjubeɪtɪŋ/\" data-context=\"Giữ trứng ấm để nở thành con\">incubating</span> chicks.</p>\n<p class=\"mb-4\">The project is testing whether biogas can provide an effective alternative to firewood and charcoal in rural Kenyan communities. Results indicate that the programme seems to be working. The women who smoke the lake fish are already getting sick less often. Besides, <span id=\"loc_p1_q11\" class=\"highlight-target\">they don’t have to devote a lot of time every day to gathering firewood</span>, which is a great relief. As a result, <span id=\"loc_p1_q12\" class=\"highlight-target\">they’re able to make more money for their families from other <span class=\"vocab-word\" data-en=\"Enterprises\" data-vi=\"Hoạt động kinh doanh\" data-pron=\"/ˈentəpraɪzɪz/\" data-context=\"Các công việc làm ăn\">enterprises</span></span>.</p>\n<p class=\"mb-4\">Kanyiva Muindi is an <span class=\"vocab-word\" data-en=\"Epidemiologist\" data-vi=\"Nhà dịch tễ học\" data-pron=\"/ˌepɪˌdiːmiˈɒlədʒɪst/\" data-context=\"Nhà khoa học nghiên cứu sự lan truyền bệnh tật\">epidemiologist</span> and air pollution research fellow at the African Population and Health Research Centre in Nairobi. She says families who switch to the smokeless cooking method could expect fewer <span class=\"vocab-word\" data-en=\"Respiratory\" data-vi=\"Thuộc hô hấp\" data-pron=\"/rəˈspɪrətri/\" data-context=\"Liên quan đến việc thở\">respiratory</span> diseases. Women, young girls and children are particularly <span class=\"vocab-word\" data-en=\"Vulnerable\" data-vi=\"Dễ bị tổn thương\" data-pron=\"/ˈvʌlnərəbl/\" data-context=\"Dễ bị ảnh hưởng xấu\">vulnerable</span> because they are the ones who cook in the kitchen or outside over fires.</p>\n<p class=\"mb-4\">How much better the biogas stoves will be for the community’s health still needs more research, says Dominic Kahumbu Wanjihia, Biogas International’s chief executive. But <span id=\"loc_p1_q13\" class=\"highlight-target\">unless the price of the machines drops, it’s pretty clear that most communities will never be able to afford any, since they sell for about $750</span>.</p>\n<p class=\"mb-4\">Kanyiva says <span class=\"vocab-word\" data-en=\"Affordability\" data-vi=\"Khả năng chi trả\" data-pron=\"/əˌfɔːdəˈbɪləti/\" data-context=\"Mức giá mà người dân có thể mua được\">affordability</span> is a challenge worth addressing, given the huge health and environmental dangers posed by ‘dirty’ fuels such as wood, charcoal and <span class=\"vocab-word\" data-en=\"Kerosene\" data-vi=\"Dầu hỏa\" data-pron=\"/ˈkerəsiːn/\" data-context=\"Nhiên liệu lỏng dùng để thắp sáng hoặc đun nấu\">kerosene</span>. If biogas could become affordable on a large scale, she says it ‘would be life-changing for millions on the African continent and beyond’.</p>",
+            "questions": [
+                {
+                    "id": "p1_q1_7_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 1–7</h3><p class=\"text-gray-700\">Do the following statements agree with the information given in Reading Passage 1?</p><div class=\"mt-4 space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-200\"><p><strong class=\"text-gray-900\">TRUE</strong> - if the statement agrees with the information</p><p><strong class=\"text-gray-900\">FALSE</strong> - if the statement contradicts the information</p><p><strong class=\"text-gray-900\">NOT GIVEN</strong> - if there is no information on this</p></div></div>"
+                },
+                {
+                    "id": "p1_q1",
+                    "displayType": "radio",
+                    "text": "Water hyacinth was introduced as a decorative plant in east Africa.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2: Belgian colonists brought the plant to Rwanda because they “liked the look of its glossy leaves and delicate purple flowers floating in their ponds”."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q2",
+                    "displayType": "radio",
+                    "text": "Fishermen took some water hyacinth plants to Lake Victoria.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2: the plant “escaped” from Rwanda via the Kagera river and made its own way downstream to Lake Victoria. Nothing suggests fishermen carried it there."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q3",
+                    "displayType": "radio",
+                    "text": "It is now difficult to force boats through the thick water hyacinth on Lake Victoria.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 3: boats “struggle to navigate through the mass of plants”."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q4",
+                    "displayType": "radio",
+                    "text": "Chemicals produced by the water hyacinth plants are affecting the numbers of fish in Lake Victoria.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "The passage says the plants block fishing routes and provide a habitat for mosquitoes, but never mentions chemicals or the number of fish."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q5",
+                    "displayType": "radio",
+                    "text": "Cooking with charcoal has been proved to be even worse for people’s health than cooking with wood.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Solid fuels such as wood and charcoal are discussed together as causes of indoor pollution; the passage never compares charcoal with wood."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q6",
+                    "displayType": "radio",
+                    "text": "People found it impossible to remove much water hyacinth from Lake Victoria.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 4: “huge piles of water hyacinth that villagers had taken out of the water” were a common sight, so much was removed."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q7",
+                    "displayType": "radio",
+                    "text": "Scientists started investigating the possibility of using water hyacinth to generate biogas in the last century.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 4: researchers began exploring its potential as a biofuel “since as early as the 1980s”, which is in the last century."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q8_10_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 8–10</h3><p class=\"text-gray-700\">Complete the flow-chart below. Choose <strong>NO MORE THAN TWO WORDS</strong> from the passage for each answer.</p></div>"
+                },
+                {
+                    "id": "p1_q8_10",
+                    "displayType": "inline_blanks",
+                    "html": "<div class=\"bg-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm text-gray-800 text-sm leading-loose\"><h4 class=\"font-bold text-base text-gray-900 mb-4 text-center\">Generating biogas for domestic use in Dunga</h4><div class=\"bg-white border-2 border-indigo-100 rounded-xl p-4 text-center text-gray-800 shadow-sm\">First, place water hyacinth together with some <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">8</span><input type=\"text\" data-qid=\"p1_q8\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> into a digester</div><div class=\"text-center text-2xl text-indigo-300 my-1\">⬇</div><div class=\"bg-white border-2 border-indigo-100 rounded-xl p-4 text-center text-gray-800 shadow-sm\">Leave the mixture until the <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">9</span><input type=\"text\" data-qid=\"p1_q9\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> is completed</div><div class=\"text-center text-2xl text-indigo-300 my-1\">⬇</div><div class=\"bg-white border-2 border-indigo-100 rounded-xl p-4 text-center text-gray-800 shadow-sm\">Capture the gas emitted by the digester and use <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">10</span><input type=\"text\" data-qid=\"p1_q10\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> to transport it to individual homes</div><div class=\"text-center text-2xl text-indigo-300 my-1\">⬇</div><div class=\"bg-white border-2 border-indigo-100 rounded-xl p-4 text-center text-gray-800 shadow-sm\">Then use the gas for cooking as well as making water fit for human consumption</div></div>",
+                    "blanks": [
+                        {
+                            "id": "p1_q8",
+                            "correct": "cow dung|dung",
+                            "explanation": "Paragraph 6: the digesters transform “a mix of water hyacinth and cow dung into biogas”."
+                        },
+                        {
+                            "id": "p1_q9",
+                            "correct": "fermentation process|fermentation",
+                            "explanation": "Paragraph 7: over 20 to 30 days the mixture “goes through a fermentation process and breaks down”."
+                        },
+                        {
+                            "id": "p1_q10",
+                            "correct": "pipes",
+                            "explanation": "Paragraph 7: the gas “is passed through pipes to the point of use”."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q11_13_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 11–13</h3><p class=\"text-gray-700\">Complete the notes below. Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.</p></div>"
+                },
+                {
+                    "id": "p1_q11_13",
+                    "displayType": "inline_blanks",
+                    "html": "<div class=\"bg-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm text-gray-800 text-sm leading-loose\"><h4 class=\"font-bold text-base text-gray-900 mb-4\">Cooking with biogas in Dunga</h4><p class=\"font-bold text-indigo-900\">Benefits for the women in the village of cooking with biogas</p><ul class=\"list-disc ml-6 space-y-2 mb-4\"><li>no need for them to spend so much <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">11</span><input type=\"text\" data-qid=\"p1_q11\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> collecting fuel</li><li>they can focus on different tasks that bring in <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">12</span><input type=\"text\" data-qid=\"p1_q12\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span></li><li>they are less likely to experience certain diseases connected to burning wood</li></ul><p class=\"font-bold text-indigo-900\">Drawbacks of changing to biogas</p><ul class=\"list-disc ml-6 space-y-2\"><li>the <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">13</span><input type=\"text\" data-qid=\"p1_q13\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> of the digesters is beyond the reach of most villages</li></ul></div>",
+                    "blanks": [
+                        {
+                            "id": "p1_q11",
+                            "correct": "time",
+                            "explanation": "Paragraph 8: the women “don’t have to devote a lot of time every day to gathering firewood”."
+                        },
+                        {
+                            "id": "p1_q12",
+                            "correct": "money",
+                            "explanation": "Paragraph 8: they can “make more money for their families from other enterprises”."
+                        },
+                        {
+                            "id": "p1_q13",
+                            "correct": "price",
+                            "explanation": "Paragraph 10: “unless the price of the machines drops”, most communities cannot afford them."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "part2",
+            "title": "Passage 2: How could multilingualism benefit India’s poorest schoolchildren?",
+            "passage": "<p class=\"mb-4\">The crowded and <span class=\"vocab-word\" data-en=\"Bustling\" data-vi=\"Nhộn nhịp\" data-pron=\"/ˈbʌslɪŋ/\" data-context=\"Đông đúc và nhiều hoạt động\">bustling</span> streets of Delhi <span class=\"vocab-word\" data-en=\"Teem\" data-vi=\"Đầy ắp, nhung nhúc\" data-pron=\"/tiːm/\" data-context=\"Có rất nhiều người hoặc vật\">teem</span> with life. Stop to listen and, above the <span class=\"vocab-word\" data-en=\"Din\" data-vi=\"Tiếng ồn ầm ĩ\" data-pron=\"/dɪn/\" data-context=\"Âm thanh lớn và khó chịu\">din</span> of rickshaws and buses, you’ll hear a <span class=\"vocab-word\" data-en=\"Multitude\" data-vi=\"Vô số\" data-pron=\"/ˈmʌltɪtjuːd/\" data-context=\"Một số lượng rất lớn\">multitude</span> of languages, <span id=\"loc_p2_q14\" class=\"highlight-target\">as more than 20 million people go about their daily lives</span>. Many were born and raised here, and <span id=\"loc_p2_q15\" class=\"highlight-target\">many millions more have recently made India’s capital their home</span>, <span id=\"loc_p2_q16\" class=\"highlight-target\">having moved from surrounding neighbourhoods, cities and states or across the country</span>, <span id=\"loc_p2_q17\" class=\"highlight-target\">often in the hope of gaining better jobs and a better life</span>. Some arrive speaking fluent Hindi, the <span class=\"vocab-word\" data-en=\"Dominant\" data-vi=\"Chiếm ưu thế\" data-pron=\"/ˈdɒmɪnənt/\" data-context=\"Quan trọng hoặc phổ biến nhất\">dominant</span> language in Delhi (and the official language of government), but many arrive speaking any number of India’s 22 officially recognised languages, let alone the hundreds of regional languages in a country of more than 1.3 billion people.</p>\n<p class=\"mb-4\">A team of researchers led by Professor Ianthi Tsimpli of Cambridge University is currently working on a project collecting data on 1,000 primary-age children in Delhi and the cities of Hyderabad and Bihar. <span id=\"loc_p2_q18\" class=\"highlight-target\">The <span class=\"vocab-word\" data-en=\"Overriding\" data-vi=\"Quan trọng nhất\" data-pron=\"/ˌəʊvəˈraɪdɪŋ/\" data-context=\"Quan trọng hơn mọi điều khác\">overriding</span> aim of the four-year project</span>, called ‘Multilingualism and Multiliteracy’, is to find out why in a country where multilingualism is so common (more than 255 million people in India speak at least two languages, and nearly 90 million speak three or more languages), <span id=\"loc_p2_q19\" class=\"highlight-target\">the many benefits of speaking more than one language, observed in schools in Europe for instance, do not apply to many of India’s schoolchildren</span>.</p>\n<p class=\"mb-4\">‘Each year across India, 600,000 children are tested, and <span id=\"loc_p2_q20\" class=\"highlight-target\">year after year over 50% of children in Standard 5 [ten-year-olds] cannot read a Standard 2 [seven-year-olds] task <span class=\"vocab-word\" data-en=\"Fluently\" data-vi=\"Trôi chảy\" data-pron=\"/ˈfluːəntli/\" data-context=\"Một cách mượt mà, không ngập ngừng\">fluently</span>, and just under 50% of them cannot solve a Standard 2 <span class=\"vocab-word\" data-en=\"Subtraction\" data-vi=\"Phép trừ\" data-pron=\"/səbˈtrækʃn/\" data-context=\"Phép tính lấy một số trừ đi số khác\">subtraction</span> task</span>,’ says Tsimpli. <span id=\"loc_p2_q21\" class=\"highlight-target\">She explains that low educational achievement can lead to many of these students dropping out of school – a problem <span class=\"vocab-word\" data-en=\"Disproportionately\" data-vi=\"Một cách không cân xứng\" data-pron=\"/ˌdɪsprəˈpɔːʃənətli/\" data-context=\"Ảnh hưởng nhiều hơn mức tương xứng\">disproportionately</span> affecting female students.</span></p>\n<p class=\"mb-4\"><span id=\"loc_p2_q22\" class=\"highlight-target\">Tsimpli and her colleagues are investigating whether these low learning outcomes could be caused by an Indian school system where the language that children are taught in often differs from the language used at home.</span> The research project, which focuses on 8 to 11-year-old schoolchildren in rural and urban areas, collects data on whether the schoolchildren live in slum* or non-slum areas. Many of the children have moved from <span class=\"vocab-word\" data-en=\"Remote\" data-vi=\"Xa xôi hẻo lánh\" data-pron=\"/rɪˈməʊt/\" data-context=\"Ở rất xa các thành phố\">remote</span>, rural areas to urban areas. They are so poor they have to live in slums and, as a result of <span class=\"vocab-word\" data-en=\"Migration\" data-vi=\"Sự di cư\" data-pron=\"/maɪˈɡreɪʃn/\" data-context=\"Việc chuyển từ nơi này sang nơi khác để sống\">migration</span>, they may speak languages that are different from the regional language.</p>\n<p class=\"mb-2 text-xs text-gray-500\">* slum: a very densely populated area in which the infrastructure is incomplete and services inadequate or non-existent</p>\n<p class=\"mb-4\">Having already tested 1,000 children, the researchers will now <span class=\"vocab-word\" data-en=\"Embark\" data-vi=\"Bắt tay vào\" data-pron=\"/ɪmˈbɑːk/\" data-context=\"Bắt đầu một việc mới quan trọng\">embark</span> on retesting them. <span id=\"loc_p2_q23\" class=\"highlight-target\">They intend to look not only at test results, but also at <span class=\"vocab-word\" data-en=\"Variables\" data-vi=\"Các biến số\" data-pron=\"/ˈveəriəblz/\" data-context=\"Những yếu tố có thể thay đổi kết quả\">variables</span> such as the standard of schooling, the environment and the teaching practices themselves.</span> It’s possible that one of the causes of low performance is the lack of <span class=\"vocab-word\" data-en=\"Pupil-centred\" data-vi=\"Lấy học sinh làm trung tâm\" data-pron=\"/ˌpjuːpl ˈsentəd/\" data-context=\"Phương pháp dạy tập trung vào người học\">pupil-centred</span> teaching methods; in many Indian primary schools the teacher dominates and there is little room for independent learning.</p>\n<p class=\"mb-4\">Although the findings are at a <span class=\"vocab-word\" data-en=\"Preliminary\" data-vi=\"Sơ bộ\" data-pron=\"/prɪˈlɪmɪnəri/\" data-context=\"Ở giai đoạn đầu, chưa hoàn chỉnh\">preliminary</span> stage, Tsimpli and her team have found that <span id=\"loc_p2_q24_alt\" class=\"highlight-target\">the <span class=\"vocab-word\" data-en=\"Medium of instruction\" data-vi=\"Ngôn ngữ giảng dạy\" data-pron=\"/ˈmiːdiəm əv ɪnˈstrʌkʃn/\" data-context=\"Ngôn ngữ dùng để dạy học trong trường\">medium of instruction</span> used in schools, especially English, may hold back those children who have little familiarity with, or <span class=\"vocab-word\" data-en=\"Exposure\" data-vi=\"Sự tiếp xúc\" data-pron=\"/ɪkˈspəʊʒə(r)/\" data-context=\"Việc được tiếp cận với điều gì\">exposure</span> to, the language before starting school and outside of school life</span>. According to Tsimpli, <span id=\"loc_p2_q24\" class=\"highlight-target\">most of the evidence from this and other projects shows that English instruction for children from low <span class=\"vocab-word\" data-en=\"Socio-economic\" data-vi=\"Kinh tế - xã hội\" data-pron=\"/ˌsəʊsiəʊˌiːkəˈnɒmɪk/\" data-context=\"Liên quan đến thu nhập và vị thế xã hội\">socio-economic</span> areas might not be the best way for them to learn, at least in the first three years of primary education</span>.</p>\n<p class=\"mb-4\">‘What we would recommend for everyone, not just low socio-economic status children, would be to start learning in the language they feel comfortable learning in ... English can still be used, but perhaps not as the medium of instruction in primary schools. It could, for example, be one of the subjects that are being taught alongside other subjects. <span id=\"loc_p2_q25\" class=\"highlight-target\">We are not suggesting that English be withdrawn – that ship has sailed –</span> but we perhaps have to think more about learner needs. There is perhaps too much <span class=\"vocab-word\" data-en=\"Uniformity\" data-vi=\"Sự đồng nhất\" data-pron=\"/ˌjuːnɪˈfɔːməti/\" data-context=\"Việc mọi thứ đều giống nhau\">uniformity</span> in teaching and less <span class=\"vocab-word\" data-en=\"Tailoring\" data-vi=\"Điều chỉnh cho phù hợp\" data-pron=\"/ˈteɪlərɪŋ/\" data-context=\"Thay đổi để hợp với nhu cầu riêng\">tailoring</span> to the children’s language abilities and needs,’ says Tsimpli.</p>\n<p class=\"mb-4\">While the preliminary results show there is no difference in general intelligence among boys and girls from slum areas versus those from urban poor backgrounds, <span id=\"loc_p2_q26\" class=\"highlight-target\">an <span class=\"vocab-word\" data-en=\"Unanticipated\" data-vi=\"Không lường trước\" data-pron=\"/ˌʌnænˈtɪsɪpeɪtɪd/\" data-context=\"Bất ngờ, không dự đoán được\">unanticipated</span> finding has been that children from slum backgrounds do not seem to <span class=\"vocab-word\" data-en=\"Lag behind\" data-vi=\"Tụt lại phía sau\" data-pron=\"/læɡ bɪˈhaɪnd/\" data-context=\"Kém hơn người khác\">lag behind</span> children from other urban poor backgrounds – and in some cases <span class=\"vocab-word\" data-en=\"Outperform\" data-vi=\"Làm tốt hơn\" data-pron=\"/ˌaʊtpəˈfɔːm/\" data-context=\"Đạt kết quả cao hơn người khác\">outperform</span> them (e.g. in <span class=\"vocab-word\" data-en=\"Numeracy\" data-vi=\"Khả năng tính toán\" data-pron=\"/ˈnjuːmərəsi/\" data-context=\"Kỹ năng làm việc với con số\">numeracy</span> and <span class=\"vocab-word\" data-en=\"Literacy\" data-vi=\"Khả năng đọc viết\" data-pron=\"/ˈlɪtərəsi/\" data-context=\"Kỹ năng đọc và viết\">literacy</span> tasks)</span>. According to the researchers, this unexpected finding may be down to the life experiences of children growing up in slums. They are likely to mature faster and come into closer contact with the numeracy skills essential for day-to-day survival.</p>\n<p class=\"mb-4\">The project has already caught the attention of government ministers, who are keen to use the findings of the study to <span class=\"vocab-word\" data-en=\"Inform\" data-vi=\"Cung cấp thông tin cho\" data-pron=\"/ɪnˈfɔːm/\" data-context=\"Giúp quyết định dựa trên thông tin\">inform</span> and adjust school policy in Delhi and the wider state. ‘They are as keen as us to understand how the challenging context of <span class=\"vocab-word\" data-en=\"Deprivation\" data-vi=\"Sự thiếu thốn\" data-pron=\"/ˌdeprɪˈveɪʃn/\" data-context=\"Tình trạng thiếu những điều thiết yếu\">deprivation</span> can be <span class=\"vocab-word\" data-en=\"Attenuated\" data-vi=\"Được giảm nhẹ\" data-pron=\"/əˈtenjueɪtɪd/\" data-context=\"Bị làm yếu đi hoặc giảm bớt\">attenuated</span> when focusing on the languages children learn and use while at school. Our findings don’t mean you’re <span class=\"vocab-word\" data-en=\"Doomed\" data-vi=\"Cam chịu thất bại\" data-pron=\"/duːmd/\" data-context=\"Chắc chắn sẽ thất bại\">doomed</span> if you’re poor. It may be that these low learning outcomes are because of the way education is provided in India, with a huge focus on Hindi and English as the mediums of instruction, to the potential <span class=\"vocab-word\" data-en=\"Detriment\" data-vi=\"Sự bất lợi\" data-pron=\"/ˈdetrɪmənt/\" data-context=\"Điều gây tổn hại hoặc thiệt thòi\">detriment</span> of children unfamiliar with those languages,’ explains Tsimpli.</p>\n<p class=\"mb-4\">‘Language is central to the way knowledge is transferred – so the medium of instruction is obviously hugely influential. We hope to ... show that problem solving, numeracy and literacy can and do improve in children who are educated in a language of instruction they know. The trick may be to bridge school skills with life skills and make use of the richness of a child’s life experience to help them learn in the most effective ways possible,’ says Tsimpli.</p>",
+            "questions": [
+                {
+                    "id": "p2_q14_19_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 14–19</h3><p class=\"text-gray-700\">Complete the summary <strong>“Multilingualism in Delhi”</strong> using the list of words, <strong>A–J</strong>, below. Drag and drop the correct word into each box.</p></div>"
+                },
+                {
+                    "id": "p2_q14_19",
+                    "displayType": "drag_drop",
+                    "poolLabel": "List of Words",
+                    "isReusable": false,
+                    "pool": [
+                        {
+                            "id": "A",
+                            "text": "A. basic outlook"
+                        },
+                        {
+                            "id": "B",
+                            "text": "B. employment opportunities"
+                        },
+                        {
+                            "id": "C",
+                            "text": "C. wealthy visitors"
+                        },
+                        {
+                            "id": "D",
+                            "text": "D. distant country"
+                        },
+                        {
+                            "id": "E",
+                            "text": "E. primary objective"
+                        },
+                        {
+                            "id": "F",
+                            "text": "F. similar advantages"
+                        },
+                        {
+                            "id": "G",
+                            "text": "G. thriving economy"
+                        },
+                        {
+                            "id": "H",
+                            "text": "H. nearby district"
+                        },
+                        {
+                            "id": "I",
+                            "text": "I. dense population"
+                        },
+                        {
+                            "id": "J",
+                            "text": "J. new immigrants"
+                        }
+                    ],
+                    "questions": [
+                        {
+                            "id": "p2_q14",
+                            "text": "14. The city of Delhi has a ________ and as you walk through its streets you hear people speaking a variety of languages.",
+                            "correct": "I",
+                            "explanation": "Paragraph 1: the streets are “crowded and bustling” with “more than 20 million people” – a dense population."
+                        },
+                        {
+                            "id": "p2_q15",
+                            "text": "15. Some of them have spent their entire life in Delhi, while others are ________.",
+                            "correct": "J",
+                            "explanation": "Paragraph 1: “many millions more have recently made India’s capital their home” – they are new immigrants."
+                        },
+                        {
+                            "id": "p2_q16",
+                            "text": "16. Whether they have come from a ________ or have travelled from the other side of India,",
+                            "correct": "H",
+                            "explanation": "Paragraph 1: they have moved “from surrounding neighbourhoods, cities and states” – a nearby district – “or across the country”."
+                        },
+                        {
+                            "id": "p2_q17",
+                            "text": "17. they have all come in search of things such as improved ________.",
+                            "correct": "B",
+                            "explanation": "Paragraph 1: they come “in the hope of gaining better jobs” – improved employment opportunities."
+                        },
+                        {
+                            "id": "p2_q18",
+                            "text": "18. A team of researchers led by Professor Ianthi Tsimpli of Cambridge University is collecting data on primary-age schoolchildren in Delhi and other Indian cities. The ________ of the research is to discover why multilingual Indian schoolchildren do not experience",
+                            "correct": "E",
+                            "explanation": "Paragraph 2: “The overriding aim of the four-year project” – its primary objective."
+                        },
+                        {
+                            "id": "p2_q19",
+                            "text": "19. ________ to those that multilingual schoolchildren in Europe experience.",
+                            "correct": "F",
+                            "explanation": "Paragraph 2: the “many benefits of speaking more than one language, observed in schools in Europe”, do not apply to many Indian schoolchildren – i.e. they do not get similar advantages."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q20_23_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 20–23</h3><p class=\"text-gray-700\">Do the following statements agree with the claims of the writer in Reading Passage 2?</p><div class=\"mt-4 space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-200\"><p><strong class=\"text-gray-900\">YES</strong> - if the statement agrees with the claims of the writer</p><p><strong class=\"text-gray-900\">NO</strong> - if the statement contradicts the claims of the writer</p><p><strong class=\"text-gray-900\">NOT GIVEN</strong> - if it is impossible to say what the writer thinks about this</p></div></div>"
+                },
+                {
+                    "id": "p2_q20",
+                    "displayType": "radio",
+                    "text": "Ten-year-old Indian schoolchildren tend to perform better in literacy tests than in numeracy tests.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 3: over 50% of Standard 5 children cannot read a Standard 2 text fluently, while just under 50% cannot do Standard 2 subtraction – so they do slightly better in numeracy than in literacy."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q21",
+                    "displayType": "radio",
+                    "text": "Tsimpli had problems convincing some female students to take part in the study.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 3 says low achievement leads to many students, especially female ones, dropping out of school, but nothing is said about difficulty recruiting participants."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q22",
+                    "displayType": "radio",
+                    "text": "Tsimpli and her team wanted to know if there is a connection between poor academic performance and being taught in an unfamiliar language.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 4: the team is investigating whether low learning outcomes could be caused by a system where the language of teaching often differs from the language used at home."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q23",
+                    "displayType": "radio",
+                    "text": "The researchers have decided against investigating the impact teaching methodology may have on learning outcomes.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 5: they intend to look at “the teaching practices themselves” and at the lack of pupil-centred teaching methods as a possible cause."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q24_26_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 24–26</h3><p class=\"text-gray-700\">Choose the correct letter, <strong>A, B, C or D</strong>.</p></div>"
+                },
+                {
+                    "id": "p2_q24",
+                    "displayType": "radio",
+                    "text": "What point does the writer make about primary schools in India in the sixth paragraph?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. Exposure to English outside of school is of limited benefit.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. Children learn English more easily when they are well motivated.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Poor children may be disadvantaged further by being instructed in English.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 6: English instruction for children from low socio-economic areas “might not be the best way for them to learn”, and English-medium teaching may hold back children with little familiarity with the language."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. There is little consistency across schools with regard to instruction in English.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q25",
+                    "displayType": "radio",
+                    "text": "What is Tsimpli suggesting when she uses the phrase ‘that ship has sailed’?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. The findings of the report may be of little help to some Indian schoolchildren.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. Instruction in English could be better adapted to the needs of schoolchildren.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Schools have had limited success in teaching English as a separate subject.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. It is too late to remove English completely as a language of instruction in schools.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7: “We are not suggesting that English be withdrawn – that ship has sailed” means it is too late to remove English entirely."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q26",
+                    "displayType": "radio",
+                    "text": "In the eighth paragraph, what do we learn has surprised researchers?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. Boys and girls from low socio-economic groups have similar general intelligence levels.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. The age at which children move into a slum does not affect their academic performance.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Slum children and children from other urban poor backgrounds have similar life experiences.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. The literacy and numeracy skills of slum children are not lower than those of children from other urban poor backgrounds.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 8: the “unanticipated finding” is that slum children do not lag behind other urban poor children and sometimes outperform them in numeracy and literacy."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "part3",
+            "title": "Passage 3: The Globemakers: The Curious Story of an Ancient Craft",
+            "passage": "<p class=\"mb-6 italic text-gray-500\">A review of Peter Bellerby’s book The Globemakers</p>\n<p class=\"mb-4\">In 2008, Peter Bellerby, who lived in London, wanted to give his father a model globe for his eightieth birthday. <span id=\"loc_p3_q27\" class=\"highlight-target\">What seemed simple enough to start with triggered an almost <span class=\"vocab-word\" data-en=\"Obsessive\" data-vi=\"Ám ảnh\" data-pron=\"/əbˈsesɪv/\" data-context=\"Quá mải mê vào một việc\">obsessive</span>, decade-long journey</span>, <span id=\"loc_p3_q28\" class=\"highlight-target\">marked by a series of obstacles that would have <span class=\"vocab-word\" data-en=\"Deterred\" data-vi=\"Bị làm nản lòng\" data-pron=\"/dɪˈtɜːd/\" data-context=\"Bị ngăn không làm điều gì\">deterred</span> anyone less determined</span>. It ended with his establishing the world’s only <span class=\"vocab-word\" data-en=\"Bespoke\" data-vi=\"Làm riêng theo yêu cầu\" data-pron=\"/bɪˈspəʊk/\" data-context=\"Được làm riêng cho từng khách hàng\">bespoke</span> globemaking company.</p>\n<p class=\"mb-4\">The first surprise in The Globemakers, Bellerby’s account of this <span class=\"vocab-word\" data-en=\"Impulsive\" data-vi=\"Bốc đồng\" data-pron=\"/ɪmˈpʌlsɪv/\" data-context=\"Hành động mà không suy nghĩ kỹ\">impulsive</span> enterprise, is that <span id=\"loc_p3_q29\" class=\"highlight-target\">obtaining such a globe was not simply a matter of a quick online order and a <span class=\"vocab-word\" data-en=\"Repressed\" data-vi=\"Bị kìm nén\" data-pron=\"/rɪˈprest/\" data-context=\"Cố giữ lại không để lộ ra\">repressed</span> sigh at the shipping costs</span>. After all, <span id=\"loc_p3_q33\" class=\"highlight-target\">contrary to <span class=\"vocab-word\" data-en=\"Stubbornly\" data-vi=\"Một cách ngoan cố\" data-pron=\"/ˈstʌbənli/\" data-context=\"Không chịu thay đổi quan điểm\">stubbornly</span> held popular views of our ancestors’ geographical ignorance, we have known that the world is <span class=\"vocab-word\" data-en=\"Spherical\" data-vi=\"Hình cầu\" data-pron=\"/ˈsferɪkl/\" data-context=\"Có hình dạng như quả bóng\">spherical</span> since at least the 6th century BCE</span>. <span id=\"loc_p3_q34\" class=\"highlight-target\">The ancient Greek philosopher Plato in his work Phaedo likened it to a leather ball</span>, while <span id=\"loc_p3_q35\" class=\"highlight-target\">the <span class=\"vocab-word\" data-en=\"Accolade\" data-vi=\"Vinh dự, sự ghi nhận\" data-pron=\"/ˈækəleɪd/\" data-context=\"Lời khen hoặc danh hiệu cao quý\">accolade</span> of producing the first recorded globe goes to the ancient Greek philosopher Crates of Mallus, who is said to have made one in around 150 BCE</span>. <span id=\"loc_p3_q36\" class=\"highlight-target\">Surely, Bellerby reasoned, a good-quality globe wouldn’t be difficult to find.</span></p>\n<p class=\"mb-4\">Nearly two <span class=\"vocab-word\" data-en=\"Millennia\" data-vi=\"Hàng thiên niên kỷ\" data-pron=\"/mɪˈleniə/\" data-context=\"Các khoảng thời gian 1.000 năm\">millennia</span> later, however, it seemed that the art of globemaking had been largely forgotten. Bellerby came across <span id=\"loc_p3_q30\" class=\"highlight-target\"><span class=\"vocab-word\" data-en=\"Shoddy\" data-vi=\"Kém chất lượng\" data-pron=\"/ˈʃɒdi/\" data-context=\"Làm ẩu, chất lượng thấp\">shoddy</span> commercial versions</span> <span id=\"loc_p3_q31\" class=\"highlight-target\">designed for school classrooms</span> and genuine <span class=\"vocab-word\" data-en=\"Antiques\" data-vi=\"Đồ cổ\" data-pron=\"/ænˈtiːks/\" data-context=\"Đồ vật rất cũ và có giá trị\">antiques</span> in auction houses that would have bust his budget. <span id=\"loc_p3_q32\" class=\"highlight-target\">Even his trips to Morocco and India, where surely the knowledge of artisan cartographers* had been preserved, drew a blank.</span></p>\n<p class=\"mb-4\">Not one to be easily <span class=\"vocab-word\" data-en=\"Thwarted\" data-vi=\"Bị cản trở\" data-pron=\"/ˈθwɔːtɪd/\" data-context=\"Bị ngăn không đạt được mục tiêu\">thwarted</span>, Bellerby decided to make his own good-quality globe. In the process, almost everything that could possibly go wrong did so. Even the shape of the Earth posed a problem, as it is not quite a perfect sphere, but <span class=\"vocab-word\" data-en=\"Oblate\" data-vi=\"Dẹt ở hai cực\" data-pron=\"/ˈɒbleɪt/\" data-context=\"Hình cầu bị nén ở hai đầu\">oblate</span> (slightly flattened at the poles). Having decided to compromise and opt for two half-spherical pieces that could be fitted together, he was unable to discover anyone capable of casting <span class=\"vocab-word\" data-en=\"Moulds\" data-vi=\"Khuôn đúc\" data-pron=\"/məʊldz/\" data-context=\"Vật định hình cho chất liệu đổ vào\">moulds</span> with sufficient accuracy to ensure that he would not be left with two half-spheres that were not quite the same <span class=\"vocab-word\" data-en=\"Circumference\" data-vi=\"Chu vi\" data-pron=\"/səˈkʌmfərəns/\" data-context=\"Độ dài đường bao quanh hình tròn\">circumference</span>. Even after he eventually resolved this issue, extracting these from the moulds resulted in piles of cracked plaster of Paris** and clouds of choking dust in the workshop he had set up at the rear of his house.</p>\n<p class=\"mb-2 text-xs text-gray-500\">* cartographer: someone involved in the science or practice of drawing maps</p>\n<p class=\"mb-2 text-xs text-gray-500\">** plaster of Paris: a quick-setting plaster consisting of a fine white powder that hardens when moistened and allowed to dry</p>\n<p class=\"mb-4\">This series of <span class=\"vocab-word\" data-en=\"Abortive\" data-vi=\"Thất bại, không thành\" data-pron=\"/əˈbɔːtɪv/\" data-context=\"Không đạt được kết quả\">abortive</span> experiments taught Bellerby a lot about the challenges of making globes, which he communicates here to the reader. Finding just the right way to <span class=\"vocab-word\" data-en=\"Prise\" data-vi=\"Cậy ra, bẩy ra\" data-pron=\"/praɪz/\" data-context=\"Dùng lực tách vật ra khỏi chỗ\">prise</span> the globes from the mould – a high-end air compressor finally did the trick – and locating the right paper and inks with which to make the <span class=\"vocab-word\" data-en=\"Gores\" data-vi=\"Các múi giấy dán lên quả cầu\" data-pron=\"/ɡɔːz/\" data-context=\"Dải bản đồ cong dán lên mặt quả địa cầu\">gores</span> (the sections of flat sheet mapping that are pasted onto the spherical globe) without the ink seeping out to create a <span class=\"vocab-word\" data-en=\"Mushy\" data-vi=\"Nhão nhoét\" data-pron=\"/ˈmʌʃi/\" data-context=\"Mềm và nát\">mushy</span>, unreadable mess took months and an alarming chunk out of his bank balance. Bellerby’s frustration at the <span class=\"vocab-word\" data-en=\"Painstaking\" data-vi=\"Cẩn thận, tỉ mỉ\" data-pron=\"/ˈpeɪnzteɪkɪŋ/\" data-context=\"Làm rất kỹ lưỡng và tốn công\">painstaking</span> process of attaching the gores to the globe surface – after having found a glue with precisely the right adhesive qualities – is <span class=\"vocab-word\" data-en=\"Palpable\" data-vi=\"Rõ rệt, cảm nhận được\" data-pron=\"/ˈpælpəbl/\" data-context=\"Rõ đến mức có thể cảm thấy\">palpable</span>. <span id=\"loc_p3_q37\" class=\"highlight-target\">Right at the end of the process, he learnt that the paper had stretched slightly and so the final one overlapped the first by a centimetre</span> (which may not seem a great deal, but when that represents 2 per cent of the Earth’s diameter, it’s equivalent to <span class=\"vocab-word\" data-en=\"Obliterating\" data-vi=\"Xóa sạch\" data-pron=\"/əˈblɪtəreɪtɪŋ/\" data-context=\"Phá hủy hoàn toàn\">obliterating</span> the Himalayas or wiping out Chile).</p>\n<p class=\"mb-4\">Bellerby’s account of the technical challenges of globe production is <span class=\"vocab-word\" data-en=\"Interspersed\" data-vi=\"Xen kẽ\" data-pron=\"/ˌɪntəˈspɜːst/\" data-context=\"Được rải rác giữa các phần khác\">interspersed</span> with a series of interludes on great globemakers of the past and cartographic history in general. <span id=\"loc_p3_q38\" class=\"highlight-target\"><span class=\"vocab-word\" data-en=\"Purists\" data-vi=\"Người theo chủ nghĩa thuần túy\" data-pron=\"/ˈpjʊərɪsts/\" data-context=\"Người muốn mọi thứ đúng chuẩn mực\">Purists</span> might wish for more map-making details, but Bellerby clearly found a <span class=\"vocab-word\" data-en=\"Kindred spirit\" data-vi=\"Người đồng điệu\" data-pron=\"/ˈkɪndrəd ˈspɪrɪt/\" data-context=\"Người có cùng suy nghĩ và đam mê\">kindred spirit</span> in Martin Behaim.</span> He was the Nuremberg entrepreneur who in 1492 created the Erdapfel, the world’s oldest surviving globe, beautifully finished by a workshop of painters and other craftsmen, only to find that the explorer Christopher Columbus had stumbled upon the Americas the very same year, rendering his masterpiece instantly out of date. <span id=\"loc_p3_q38_alt\" class=\"highlight-target\">Something of Bellerby’s <span class=\"vocab-word\" data-en=\"Unflinching\" data-vi=\"Kiên định, không nao núng\" data-pron=\"/ʌnˈflɪntʃɪŋ/\" data-context=\"Không sợ hãi hay lùi bước\">unflinching</span> ambition is reflected in the even more heroic efforts of the Italian cartographer Vincenzo Coronelli</span>, who, in the seventeenth century, created two globes for Louis XIV of France. It took him twenty years to complete the monstrous pair, whose vast bulk – each with a diameter of around four metres – can still be admired in the National Library of France in Paris.</p>\n<p class=\"mb-4\"><span id=\"loc_p3_q39\" class=\"highlight-target\">Although a celebration of the revival of an ancient craft, Bellerby’s book is also a <span class=\"vocab-word\" data-en=\"Lament\" data-vi=\"Lời than tiếc\" data-pron=\"/ləˈment/\" data-context=\"Sự buồn bã vì điều đã mất\">lament</span> for the fading away of centuries-old traditions.</span> When he embarked on his globemaking <span class=\"vocab-word\" data-en=\"Odyssey\" data-vi=\"Hành trình dài đầy thử thách\" data-pron=\"/ˈɒdəsi/\" data-context=\"Chuyến đi hoặc quá trình dài và nhiều biến cố\">odyssey</span>, he struggled to find artisans with the skills to make the right moulds for the globes or <span class=\"vocab-word\" data-en=\"Foundries\" data-vi=\"Xưởng đúc kim loại\" data-pron=\"/ˈfaʊndriz/\" data-context=\"Nơi nấu chảy và đúc kim loại\">foundries</span> that could shape the meridians (the metal frames which girdle globes) in just the right way. Although he finally located the right craftsmen, some simply dropping in, <span class=\"vocab-word\" data-en=\"Serendipitously\" data-vi=\"Một cách tình cờ may mắn\" data-pron=\"/ˌserənˈdɪpɪtəsli/\" data-context=\"Tình cờ gặp được điều tốt\">serendipitously</span>, to his workshop (by now in more suitable premises than his back room), many of these have now retired or passed away.</p>\n<p class=\"mb-4\">Bellerby’s father finally did receive his eightieth birthday present, albeit two years late. Bellerby went on to found a company which now turns out over six hundred globes a year for customers who can have their own tiny village marked or more unusual requests fulfilled. His book, beautifully illustrated with photographs of the various stages of his venture and a few illustrations of historic globes and maps, is <span id=\"loc_p3_q40\" class=\"highlight-target\">hardly a <span class=\"vocab-word\" data-en=\"Blueprint\" data-vi=\"Bản kế hoạch mẫu\" data-pron=\"/ˈbluːprɪnt/\" data-context=\"Kế hoạch chi tiết để làm theo\">blueprint</span> for commercial success</span>. But it is more than enough to stir up admiration for the craftsmanship of the great mapmakers of the past and the obsessive determination of a modern successor who revived their almost <span class=\"vocab-word\" data-en=\"Moribund\" data-vi=\"Gần như tàn lụi\" data-pron=\"/ˈmɒribʌnd/\" data-context=\"Sắp biến mất vì thiếu sức sống\">moribund</span> art.</p>",
+            "questions": [
+                {
+                    "id": "p3_q27_32_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 27–32</h3><p class=\"text-gray-700\">Complete the summary <strong>“A birthday gift”</strong> using the list of words, <strong>A–J</strong>, below. Drag and drop the correct word into each box.</p></div>"
+                },
+                {
+                    "id": "p3_q27_32",
+                    "displayType": "drag_drop",
+                    "poolLabel": "List of Words",
+                    "isReusable": false,
+                    "pool": [
+                        {
+                            "id": "A",
+                            "text": "A. educational use"
+                        },
+                        {
+                            "id": "B",
+                            "text": "B. rare materials"
+                        },
+                        {
+                            "id": "C",
+                            "text": "C. inferior makes"
+                        },
+                        {
+                            "id": "D",
+                            "text": "D. product exchange markets"
+                        },
+                        {
+                            "id": "E",
+                            "text": "E. necessary skills"
+                        },
+                        {
+                            "id": "F",
+                            "text": "F. international"
+                        },
+                        {
+                            "id": "G",
+                            "text": "G. challenging task"
+                        },
+                        {
+                            "id": "H",
+                            "text": "H. memorable object"
+                        },
+                        {
+                            "id": "I",
+                            "text": "I. internet purchase"
+                        },
+                        {
+                            "id": "J",
+                            "text": "J. numerous problems"
+                        }
+                    ],
+                    "questions": [
+                        {
+                            "id": "p3_q27",
+                            "text": "27. Peter Bellerby’s plan to give his father a globe for his birthday was an unexpectedly ________",
+                            "correct": "G",
+                            "explanation": "Paragraph 1: what seemed simple “triggered an almost obsessive, decade-long journey” – an unexpectedly challenging task."
+                        },
+                        {
+                            "id": "p3_q28",
+                            "text": "28. for which he had to overcome ________.",
+                            "correct": "J",
+                            "explanation": "Paragraph 1: the journey was “marked by a series of obstacles” – numerous problems."
+                        },
+                        {
+                            "id": "p3_q29",
+                            "text": "29. He soon learnt that a straightforward ________ would not be possible.",
+                            "correct": "I",
+                            "explanation": "Paragraph 2: obtaining a globe “was not simply a matter of a quick online order” – an internet purchase."
+                        },
+                        {
+                            "id": "p3_q30",
+                            "text": "30. Some ________ that had been intended for",
+                            "correct": "C",
+                            "explanation": "Paragraph 3: Bellerby found “shoddy commercial versions” – inferior makes."
+                        },
+                        {
+                            "id": "p3_q31",
+                            "text": "31. ________ were available, as were some expensive antique globes, but these were beyond his budget.",
+                            "correct": "A",
+                            "explanation": "Paragraph 3: the shoddy versions were “designed for school classrooms” – educational use."
+                        },
+                        {
+                            "id": "p3_q32",
+                            "text": "32. He even travelled to places where people might still have the ________, but Bellerby could not find what he wanted.",
+                            "correct": "E",
+                            "explanation": "Paragraph 3: in Morocco and India “the knowledge of artisan cartographers” might have been preserved – i.e. the necessary skills – but he “drew a blank”."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q33_36_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 33–36</h3><p class=\"text-gray-700\">Do the following statements agree with the claims of the writer in Reading Passage 3?</p><div class=\"mt-4 space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-200\"><p><strong class=\"text-gray-900\">YES</strong> - if the statement agrees with the claims of the writer</p><p><strong class=\"text-gray-900\">NO</strong> - if the statement contradicts the claims of the writer</p><p><strong class=\"text-gray-900\">NOT GIVEN</strong> - if it is impossible to say what the writer thinks about this</p></div></div>"
+                },
+                {
+                    "id": "p3_q33",
+                    "displayType": "radio",
+                    "text": "The assumption today that people in the past knew very little about geography is correct.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2: the writer describes this view as stubbornly held and says that, contrary to it, we have known the world is spherical since at least the 6th century BCE."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q34",
+                    "displayType": "radio",
+                    "text": "Plato was criticised for saying the world was shaped like a leather ball.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2 says Plato likened the world to a leather ball, but there is no mention of any criticism of him."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q35",
+                    "displayType": "radio",
+                    "text": "The globe made by Crates of Mallus was an accurate representation of the known world.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2 says Crates of Mallus is said to have made the first recorded globe around 150 BCE, but nothing is said about its accuracy."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q36",
+                    "displayType": "radio",
+                    "text": "Bellerby assumed he would have few problems locating a well-made globe.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2: “Surely, Bellerby reasoned, a good-quality globe wouldn’t be difficult to find.”"
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q37_40_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 37–40</h3><p class=\"text-gray-700\">Choose the correct letter, <strong>A, B, C or D</strong>.</p></div>"
+                },
+                {
+                    "id": "p3_q37",
+                    "displayType": "radio",
+                    "text": "When Bellerby had to attach the gores to the globe surface,",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. he decided it was best to work quickly.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. he became aware of an unexpected issue.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 5: at the end of the process he learnt that the paper had stretched slightly, so the final gore overlapped the first by a centimetre."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. he was worried about the quality of his materials.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. he nearly gave up the whole project.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q38",
+                    "displayType": "radio",
+                    "text": "The reviewer mentions other globe makers of the past because",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. Bellerby was particularly inspired by them.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. their achievements are not widely known.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Bellerby had something in common with each of them.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 6: Bellerby found “a kindred spirit” in Martin Behaim, and his “unflinching ambition” is reflected in Coronelli’s efforts – he shares something with each."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. their difficulties could have been avoided.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q39",
+                    "displayType": "radio",
+                    "text": "What point is made about Bellerby in the seventh paragraph?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. He had long working relationships with numerous craftsmen.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. He understands the lack of interest in traditional crafts.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. He appreciates the importance of careful planning.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. He regrets the loss of many globe-making skills.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7: the book is “a lament for the fading away of centuries-old traditions”, and many of the craftsmen he found have retired or passed away."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q40",
+                    "displayType": "radio",
+                    "text": "What does the reviewer say about Bellerby’s book in the final paragraph?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. It does not tell you how to create a profitable business.",
+                            "isCorrect": true,
+                            "explanation": "Final paragraph: the book “is hardly a blueprint for commercial success”."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. It overlooks some important mapmakers.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. It fails to discuss the future of globe-making.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. It does not give enough details about individual customers.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+        function isBlankCorrect(ans, correct) {
+            const a = (ans || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            return a !== '' && String(correct).split('|').some(c => c.trim().toLowerCase() === a);
+        }
+
+        // --- 2. ENGINE ARCHITECTURE & STATE ---
+        let state = {
+            mode: 'START',
+            currentPart: 0,
+            timeRemaining: TEST_DATA.totalDurationSeconds,
+            timerInterval: null,
+            answers: {}, 
+            questionsList: [], 
+            activeDragItem: null,
+            cachedPanes: {},
+            activeHighlightMark: null
+        };
+
+        const DOM = {
+            views: { start: document.getElementById('view-start'), main: document.getElementById('view-main') },
+            header: { actions: document.getElementById('test-header-actions'), timer: document.getElementById('timer-display'), btnSubmit: document.getElementById('btn-submit-header') },
+            result: { banner: document.getElementById('result-banner'), score: document.getElementById('score-display'), time: document.getElementById('time-taken-display') },
+            navigator: { tabs: document.getElementById('part-tabs'), grid: document.getElementById('navigator-grid'), legend: document.getElementById('navigator-legend') },
+            panes: { title: document.getElementById('passage-title'), pContainer: document.getElementById('passage-content-container'), qContainer: document.getElementById('questions-content-container'), floatingSubmit: document.getElementById('floating-submit-container'), btnSubmitBottom: document.getElementById('btn-submit-bottom') },
+            tooltip: { container: document.getElementById('vocab-tooltip'), word: document.getElementById('tt-word'), pron: document.getElementById('tt-pron'), vi: document.getElementById('tt-vi'), context: document.getElementById('tt-context'), btnClose: document.getElementById('btn-close-tooltip') },
+            modal: { container: document.getElementById('submit-modal'), message: document.getElementById('modal-message'), btnCancel: document.getElementById('btn-cancel-submit'), btnConfirm: document.getElementById('btn-confirm-submit') },
+            highlightTb: document.getElementById('highlight-toolbar')
+        };
+
+        function init() {
+            let absNum = 1;
+            TEST_DATA.parts.forEach((part, pIdx) => {
+                part.questions.forEach(q => {
+                    if (q.displayType === 'drag_drop') {
+                        q.questions.forEach(subQ => state.questionsList.push({ partIndex: pIdx, qId: subQ.id, absNum: absNum++, displayType: 'drag_drop', isCorrect: subQ.correct, parentId: q.id }));
+                    } else if (q.displayType === 'inline_blanks') {
+                        q.blanks.forEach(b => state.questionsList.push({ partIndex: pIdx, qId: b.id, absNum: absNum++, displayType: 'inline_blank', isCorrect: b.correct, parentId: q.id }));
+                    } else if (q.displayType !== 'instruction') {
+                        state.questionsList.push({ partIndex: pIdx, qId: q.id, absNum: absNum++, displayType: q.displayType, isCorrect: q.options?.find(o => o.isCorrect)?.id });
+                    }
+                });
+            });
+
+            document.getElementById('btn-start').addEventListener('click', startTest);
+            DOM.header.btnSubmit.addEventListener('click', showSubmitModal);
+            DOM.panes.btnSubmitBottom.addEventListener('click', showSubmitModal);
+            DOM.modal.btnCancel.addEventListener('click', () => DOM.modal.container.classList.add('hidden'));
+            DOM.modal.btnConfirm.addEventListener('click', finishTest);
+            DOM.tooltip.btnClose.addEventListener('click', hideTooltip);
+
+            document.addEventListener('mousedown', (e) => {
+                if (!DOM.tooltip.container.contains(e.target) && !e.target.classList.contains('vocab-word')) hideTooltip();
+                
+                if (state.mode === 'TEST' && state.activeDragItem && !e.target.closest('.pool-item') && !e.target.closest('.drop-zone')) {
+                    state.activeDragItem = null;
+                    document.querySelectorAll('.pool-item-active').forEach(el => el.classList.remove('pool-item-active', 'ring-2', 'ring-pink-500'));
+                }
+            });
+
+            initHighlightEngine();
+        }
+
+        function initHighlightEngine() {
+            document.querySelectorAll('.hl-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const color = btn.dataset.color;
+                    
+                    if (state.activeHighlightMark) {
+                        if (color === 'clear') {
+                            const parent = state.activeHighlightMark.parentNode;
+                            while (state.activeHighlightMark.firstChild) {
+                                parent.insertBefore(state.activeHighlightMark.firstChild, state.activeHighlightMark);
+                            }
+                            parent.removeChild(state.activeHighlightMark);
+                        } else {
+                            state.activeHighlightMark.className = `user-hl user-hl-${color}`;
+                        }
+                        hideToolbar();
+                    } else {
+                        applyHighlightToSelection(color);
+                    }
+                });
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (e.target.closest('#highlight-toolbar')) return; 
+                
+                if (e.target.classList.contains('user-hl')) {
+                    state.activeHighlightMark = e.target;
+                    positionToolbar(e.target.getBoundingClientRect());
+                    return;
+                }
+
+                const sel = window.getSelection();
+                if (!sel.isCollapsed && sel.rangeCount > 0) {
+                    const range = sel.getRangeAt(0);
+                    let valid = false;
+                    let node = range.commonAncestorContainer;
+                    if (node.nodeType === 3) node = node.parentNode;
+                    
+                    if (node && node.closest('.highlightable-area')) valid = true;
+                    
+                    if (valid) {
+                        state.activeHighlightMark = null; 
+                        positionToolbar(range.getBoundingClientRect());
+                    } else {
+                        hideToolbar();
+                    }
+                } else {
+                    hideToolbar();
+                }
+            });
+
+            document.getElementById('pane-passage').addEventListener('scroll', hideToolbar);
+            document.getElementById('pane-questions').addEventListener('scroll', hideToolbar);
+        }
+
+        function positionToolbar(rect) {
+            const tb = DOM.highlightTb;
+            tb.style.top = `${rect.top - 10}px`;
+            tb.style.left = `${rect.left + (rect.width / 2)}px`;
+            tb.classList.remove('hidden');
+        }
+
+        function hideToolbar() {
+            DOM.highlightTb.classList.add('hidden');
+            state.activeHighlightMark = null;
+        }
+
+        function applyHighlightToSelection(color) {
+            if (color === 'clear') {
+                window.getSelection().removeAllRanges();
+                hideToolbar();
+                return;
+            }
+            const sel = window.getSelection();
+            if (sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            
+            const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT, {
+                acceptNode: function(node) {
+                    return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            }, false);
+
+            const nodesToWrap = [];
+            let currentNode = walker.currentNode;
+            while (currentNode) {
+                if (currentNode.nodeType === Node.TEXT_NODE && currentNode.nodeValue.trim().length > 0) nodesToWrap.push(currentNode);
+                currentNode = walker.nextNode();
+            }
+
+            if(nodesToWrap.length > 0) {
+                 try {
+                     const mark = document.createElement('mark');
+                     mark.className = `user-hl user-hl-${color}`;
+                     range.surroundContents(mark);
+                 } catch (e) {
+                     try {
+                        const mark = document.createElement('mark');
+                        mark.className = `user-hl user-hl-${color}`;
+                        mark.appendChild(range.extractContents());
+                        range.insertNode(mark);
+                     } catch(err) {
+                         console.warn("Could not highlight complex selection");
+                     }
+                 }
+            }
+            sel.removeAllRanges();
+            hideToolbar();
+        }
+
+        function startTest() {
+            state.mode = 'TEST';
+            DOM.views.start.classList.add('hidden');
+            DOM.views.main.classList.remove('hidden');
+            DOM.header.actions.classList.remove('hidden');
+            DOM.header.actions.classList.add('flex');
+            
+            renderTabs(); 
+            loadPart(0); 
+            updateNavigator();
+            state.timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (state.timeRemaining <= 0) { finishTest(); return; }
+            state.timeRemaining--;
+            DOM.header.timer.textContent = formatTime(state.timeRemaining);
+            if (state.timeRemaining < 300) DOM.header.timer.classList.add('text-red-500');
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function renderTabs() {
+            DOM.navigator.tabs.innerHTML = '';
+            TEST_DATA.parts.forEach((p, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `px-6 py-3 font-bold text-xs uppercase tracking-widest rounded-t-xl transition-all border border-b-0 ${idx === state.currentPart ? 'bg-white text-purple-600 border-gray-200 z-10 -mb-[1px]' : 'bg-gray-100 text-gray-400 border-transparent hover:bg-gray-200'}`;
+                btn.textContent = `Part ${idx + 1}`;
+                btn.onclick = () => loadPart(idx);
+                DOM.navigator.tabs.appendChild(btn);
+            });
+        }
+
+        function handleVocabClick(e) {
+            if(state.mode !== 'RESULT') return;
+            const d = e.currentTarget.dataset;
+            DOM.tooltip.word.textContent = d.en; 
+            DOM.tooltip.pron.textContent = d.pron; 
+            DOM.tooltip.vi.textContent = d.vi; 
+            DOM.tooltip.context.textContent = d.context;
+            const r = e.currentTarget.getBoundingClientRect();
+            DOM.tooltip.container.style.top = `${r.bottom + 10}px`; 
+            DOM.tooltip.container.style.left = `${Math.min(r.left, window.innerWidth - 320)}px`;
+            DOM.tooltip.container.classList.add('visible');
+        }
+
+        function loadPart(idx) {
+            state.currentPart = idx;
+            renderTabs();
+            
+            const data = TEST_DATA.parts[idx];
+            DOM.panes.title.textContent = data.title;
+
+            if (!state.cachedPanes[idx]) {
+                state.cachedPanes[idx] = buildPartDOM(idx);
+                DOM.panes.pContainer.appendChild(state.cachedPanes[idx].passage);
+                DOM.panes.qContainer.appendChild(state.cachedPanes[idx].questions);
+            }
+
+            Array.from(DOM.panes.pContainer.children).forEach(el => el.style.display = 'none');
+            Array.from(DOM.panes.qContainer.children).forEach(el => el.style.display = 'none');
+            
+            state.cachedPanes[idx].passage.style.display = 'block';
+            state.cachedPanes[idx].questions.style.display = 'block';
+
+            document.getElementById('pane-passage').scrollTop = 0;
+            document.getElementById('pane-questions').scrollTop = 0;
+            
+            updateNavigator();
+        }
+
+        function buildPartDOM(idx) {
+            const data = TEST_DATA.parts[idx];
+            
+            const passageWrapper = document.createElement('div');
+            passageWrapper.className = 'highlightable-area';
+            passageWrapper.innerHTML = data.passage;
+            passageWrapper.querySelectorAll('.vocab-word').forEach(word => {
+                word.addEventListener('click', handleVocabClick);
+            });
+
+            const questionsWrapper = document.createElement('div');
+            questionsWrapper.className = 'highlightable-area';
+
+            data.questions.forEach((q, qIdx) => {
+                const qDiv = document.createElement('div');
+                qDiv.id = `container_${q.id}`;
+                qDiv.className = q.displayType === 'instruction' ? '' : 'bg-white p-6 md:p-8 rounded-3xl border border-gray-200 shadow-sm transition-all mb-8';
+
+                if (q.instructionBox) {
+                    const instr = document.createElement('div');
+                    instr.innerHTML = q.instructionBox;
+                    qDiv.appendChild(instr);
+                }
+
+                // -> Drag and Drop Builder
+                if (q.displayType === 'drag_drop') {
+                    const wrapper = document.createElement('div');
+                    const pool = document.createElement('div');
+                    pool.className = 'bg-gray-50 border border-gray-300 p-5 rounded-xl shadow-sm mb-6';
+                    pool.innerHTML = `<h4 class="font-bold text-center mb-4 text-gray-800 uppercase tracking-wide text-[10px]">${q.poolLabel}</h4>`;
+                    const poolGrid = document.createElement('div');
+                    poolGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+                    pool.appendChild(poolGrid);
+                    wrapper.appendChild(pool);
+
+                    // Local Pool Refresher
+                    const refreshPool = () => {
+                        const used = q.isReusable ? [] : q.questions.map(sq => state.answers[sq.id]).filter(Boolean);
+                        poolGrid.innerHTML = '';
+                        q.pool.forEach(item => {
+                            const isUsed = !q.isReusable && used.includes(item.id);
+                            const itemDiv = document.createElement('div');
+                            itemDiv.className = `pool-item p-3 bg-white border border-gray-200 rounded-xl transition-all text-xs font-medium shadow-sm ${isUsed ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:border-pink-300 hover:bg-pink-50'}`;
+                            itemDiv.textContent = item.text;
+                            
+                            if (state.mode === 'TEST' && !isUsed) {
+                                itemDiv.setAttribute('draggable', 'true');
+                                itemDiv.ondragstart = (e) => {
+                                    e.dataTransfer.setData('text/plain', item.id);
+                                    state.activeDragItem = item.id;
+                                };
+                                itemDiv.onclick = () => {
+                                    document.querySelectorAll('.pool-item-active').forEach(el => el.classList.remove('pool-item-active', 'ring-2', 'ring-pink-500'));
+                                    state.activeDragItem = item.id;
+                                    itemDiv.classList.add('pool-item-active', 'ring-2', 'ring-pink-500');
+                                };
+                            }
+                            poolGrid.appendChild(itemDiv);
+                        });
+                    };
+                    refreshPool();
+                    
+                    const qList = document.createElement('div');
+                    qList.className = 'space-y-4';
+                    q.questions.forEach(subQ => {
+                        const row = document.createElement('div');
+                        row.className = 'flex flex-col gap-4 p-4 border border-gray-100 rounded-2xl bg-gray-50/50';
+                        const label = document.createElement('span');
+                        label.className = 'text-sm font-semibold text-gray-700';
+                        label.textContent = subQ.text;
+                        
+                        const drop = document.createElement('div');
+                        drop.id = `drop_${subQ.id}`; 
+                        
+                        // Local Drop Refresher
+                        const refreshDrop = () => {
+                            const currentAnsId = state.answers[subQ.id];
+                            const currentAns = q.pool.find(p => p.id === currentAnsId);
+                            
+                            drop.className = `drop-zone w-full min-h-[44px] border-2 rounded-xl flex items-center justify-center text-xs transition-all ${state.mode === 'TEST' ? 'cursor-pointer hover:bg-white hover:border-pink-200' : ''}`;
+                            
+                            if (currentAns) {
+                                drop.classList.remove('border-dashed');
+                                drop.classList.add('border-solid', 'bg-white', 'font-bold', 'text-pink-600', 'border-pink-200');
+                                drop.textContent = (currentAns.id.length < 3 || /^[ivx]+$/i.test(currentAns.id)) ? currentAns.id : currentAns.text;
+                                if (state.mode === 'TEST') {
+                                    drop.onclick = (e) => { 
+                                        e.stopPropagation(); 
+                                        delete state.answers[subQ.id]; 
+                                        refreshDrop(); 
+                                        refreshPool(); 
+                                        updateNavigator(); 
+                                    };
+                                }
+                            } else {
+                                drop.classList.add('border-dashed', 'border-gray-300');
+                                drop.innerHTML = `<span class="text-gray-400">Select or drop answer</span>`;
+                                if (state.mode === 'TEST') {
+                                    drop.onclick = () => { 
+                                        if (state.activeDragItem) { 
+                                            state.answers[subQ.id] = state.activeDragItem; 
+                                            state.activeDragItem = null; 
+                                            refreshDrop(); 
+                                            refreshPool(); 
+                                            updateNavigator(); 
+                                        } 
+                                    };
+                                }
+                            }
+
+                            if (state.mode === 'TEST') {
+                                drop.ondragover = (e) => {
+                                    e.preventDefault();
+                                    drop.classList.add('bg-pink-50', 'border-pink-400');
+                                };
+                                drop.ondragleave = (e) => {
+                                    drop.classList.remove('bg-pink-50', 'border-pink-400');
+                                };
+                                drop.ondrop = (e) => {
+                                    e.preventDefault();
+                                    drop.classList.remove('bg-pink-50', 'border-pink-400');
+                                    const draggedId = e.dataTransfer.getData('text/plain') || state.activeDragItem;
+                                    if (draggedId && q.pool.find(p => p.id === draggedId)) {
+                                        state.answers[subQ.id] = draggedId;
+                                        state.activeDragItem = null;
+                                        refreshDrop();
+                                        refreshPool();
+                                        updateNavigator();
+                                    }
+                                };
+                            }
+                        };
+                        
+                        refreshDrop();
+
+                        // Explanation container
+                        const exp = document.createElement('div');
+                        exp.id = `exp_${subQ.id}`;
+                        exp.className = 'mt-2 p-3 bg-white rounded-lg border border-gray-100 result-element';
+                        
+                        const correctItem = q.pool.find(p => p.id === subQ.correct);
+                        exp.innerHTML = `
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">Correct Answer: ${subQ.correct} ${correctItem.text.length > 2 ? '' : ''}</div>
+                            <div class="text-xs text-gray-600 leading-relaxed">${subQ.explanation}</div>
+                            <div class="mt-2 text-right">
+                                <button onclick="locateInPassage('loc_${subQ.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">
+                                    Locate in Passage
+                                </button>
+                            </div>
+                        `;
+                        
+                        row.appendChild(label); 
+                        row.appendChild(drop);
+                        row.appendChild(exp);
+                        qList.appendChild(row);
+                    });
+                    wrapper.appendChild(qList); 
+                    qDiv.appendChild(wrapper);
+                } 
+                // -> Render Inline Blanks
+                else if (q.displayType === 'inline_blanks') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = q.html;
+                    
+                    wrap.querySelectorAll('input').forEach(input => {
+                        const qid = input.dataset.qid;
+                        input.value = state.answers[qid] || '';
+                        input.addEventListener('input', (e) => {
+                            if(state.mode === 'TEST') {
+                                state.answers[qid] = e.target.value;
+                                updateNavigator();
+                            }
+                        });
+                    });
+                    qDiv.appendChild(wrap);
+
+                    const expContainer = document.createElement('div');
+                    expContainer.className = 'mt-8 space-y-3 result-element';
+                    q.blanks.forEach(b => {
+                        const exp = document.createElement('div');
+                        exp.className = 'p-4 bg-gray-50 rounded-xl border border-gray-200';
+                        const absNum = state.questionsList.find(x => x.qId === b.id)?.absNum || '';
+                        exp.innerHTML = `
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">Question ${absNum} | Correct Answer: ${b.correct.split('|').join(' / ')}</div>
+                            <div class="text-xs text-gray-600 leading-relaxed">${b.explanation}</div>
+                            <div class="mt-3 text-right">
+                                <button onclick="locateInPassage('loc_${b.parentId || b.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">Locate in Passage</button>
+                            </div>
+                        `;
+                        expContainer.appendChild(exp);
+                    });
+                    qDiv.appendChild(expContainer);
+                } 
+                // -> Render Radios
+                else if (q.displayType === 'radio') {
+                    const header = document.createElement('h3');
+                    header.className = 'font-bold text-gray-800 mb-6 text-sm leading-snug flex items-start gap-3';
+                    const qMeta = state.questionsList.find(x => x.qId === q.id);
+                    const qNum = qMeta ? qMeta.absNum : (qIdx + 1);
+                    // Wrapped text in a span to prevent flexbox from splitting marked highlight sentences
+                    header.innerHTML = `<span class="flex-none inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold">${qNum}</span> <span>${q.text}</span>`;
+                    qDiv.appendChild(header);
+
+                    const optsContainer = document.createElement('div');
+                    
+                    q.options.forEach(opt => {
+                        const label = document.createElement('label');
+                        label.className = 'radio-label flex items-start p-4 mb-3 border-2 rounded-2xl cursor-pointer transition-all hover:bg-gray-50 border-gray-100 test-element-interactive';
+                        label.dataset.optId = opt.id;
+                        
+                        label.innerHTML = `
+                            <input type="radio" name="${q.id}" value="${opt.id}" class="mt-1 h-4 w-4 text-pink-500 focus:ring-0 test-input pointer-events-none">
+                            <div class="ml-4 flex-1">
+                                <span class="text-sm font-medium text-gray-700 opt-text">${opt.text}</span>
+                                <div class="result-element mt-3 text-xs leading-relaxed text-gray-500 bg-white/50 p-3 rounded-lg border border-gray-100">
+                                    <span class="font-bold text-gray-400 uppercase text-[9px] block mb-1">Explanation</span>
+                                    ${opt.explanation}
+                                    <div class="mt-2 text-right">
+                                        <button onclick="locateInPassage('loc_${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">Locate in Passage</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        label.addEventListener('click', (e) => {
+                            if (state.mode !== 'TEST') return;
+                            if (e.target.tagName.toLowerCase() === 'button') return; 
+                            
+                            state.answers[q.id] = opt.id;
+                            updateNavigator();
+                            
+                            optsContainer.querySelectorAll('.radio-label').forEach(l => {
+                                const input = l.querySelector('input');
+                                if (l.dataset.optId === opt.id) {
+                                    l.classList.remove('border-gray-100');
+                                    l.classList.add('border-pink-500', 'bg-pink-50');
+                                    input.checked = true;
+                                } else {
+                                    l.classList.remove('border-pink-500', 'bg-pink-50');
+                                    l.classList.add('border-gray-100');
+                                    input.checked = false;
+                                }
+                            });
+                        });
+                        optsContainer.appendChild(label);
+                    });
+                    qDiv.appendChild(optsContainer);
+                }
+
+                questionsWrapper.appendChild(qDiv);
+            });
+
+            if (state.mode === 'RESULT') {
+                applyResultStylesToCachedNode(idx, { passage: passageWrapper, questions: questionsWrapper });
+            }
+
+            return { passage: passageWrapper, questions: questionsWrapper };
+        }
+
+        function showSubmitModal() {
+            const answered = state.questionsList.filter(q => {
+                const ans = state.answers[q.qId];
+                return ans && ans.toString().trim() !== '';
+            }).length;
+            DOM.modal.message.innerHTML = `You have answered <strong>${answered}</strong> out of <strong>${state.questionsList.length}</strong> questions.<br><br>Ready to submit?`;
+            DOM.modal.container.classList.remove('hidden');
+        }
+
+        function finishTest() {
+            state.mode = 'RESULT';
+            clearInterval(state.timerInterval);
+            DOM.modal.container.classList.add('hidden');
+            DOM.header.actions.classList.add('hidden');
+            DOM.result.banner.classList.remove('hidden');
+            DOM.result.banner.classList.add('flex');
+            
+            document.body.classList.add('is-result-mode');
+
+            let score = 0;
+            state.questionsList.forEach(q => {
+                const ans = state.answers[q.qId];
+                if (q.displayType === 'inline_blank') {
+                    if (isBlankCorrect(ans, q.isCorrect)) score++;
+                } else {
+                    if (ans === q.isCorrect) score++;
+                }
+            });
+
+            const totalQuestions = state.questionsList.length || 40;
+            DOM.result.score.textContent = `${score}/${totalQuestions}`;
+            DOM.result.time.textContent = formatTime(TEST_DATA.totalDurationSeconds - state.timeRemaining);
+            
+            Object.keys(state.cachedPanes).forEach(partIdxStr => {
+                applyResultStylesToCachedNode(parseInt(partIdxStr), state.cachedPanes[partIdxStr]);
+            });
+
+            updateNavigator();
+            loadPart(state.currentPart);
+        }
+
+        function applyResultStylesToCachedNode(idx, cachedNodes) {
+            const data = TEST_DATA.parts[idx];
+            
+            cachedNodes.passage.querySelectorAll('.vocab-word').forEach(w => w.classList.add('mode-result'));
+
+            data.questions.forEach(q => {
+                const qContainer = cachedNodes.questions.querySelector(`#container_${q.id}`);
+                if (!qContainer) return;
+
+                if (q.displayType === 'inline_blanks') {
+                    qContainer.querySelectorAll('input').forEach(input => {
+                        input.disabled = true;
+                        const qid = input.dataset.qid;
+                        const info = q.blanks.find(b => b.id === qid);
+                        
+                        if (isBlankCorrect(input.value, info.correct)) {
+                            input.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+                        } else {
+                            input.classList.add('border-red-500', 'bg-red-50', 'text-red-700', 'line-through');
+                            if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('correction-badge')) {
+                                const corr = document.createElement('span');
+                                corr.className = 'correction-badge text-green-600 font-bold ml-1 text-sm bg-green-50 px-2 py-1 rounded border border-green-200';
+                                corr.textContent = info.correct.split('|').join(' / ');
+                                input.after(corr);
+                            }
+                        }
+                    });
+                } else if (q.displayType === 'radio') {
+                    qContainer.querySelectorAll('.radio-label').forEach(label => {
+                        const optId = label.dataset.optId;
+                        const input = label.querySelector('input');
+                        input.disabled = true;
+                        label.classList.remove('cursor-pointer', 'hover:bg-gray-50');
+                        
+                        const isSelected = state.answers[q.id] === optId;
+                        const optData = q.options.find(o => o.id === optId);
+                        const isCorrect = optData.isCorrect;
+
+                        const expBlock = label.querySelector('.result-element');
+                        if (expBlock) {
+                            if (!isCorrect && !isSelected) expBlock.style.display = 'none';
+                        }
+
+                        if (isCorrect) {
+                            label.classList.remove('border-gray-100', 'border-pink-500', 'bg-pink-50');
+                            label.classList.add('border-green-500', 'bg-green-50');
+                            label.querySelector('.opt-text').classList.add('text-green-800');
+                        } else if (isSelected) {
+                            label.classList.remove('border-gray-100', 'border-pink-500', 'bg-pink-50');
+                            label.classList.add('border-red-500', 'bg-red-50');
+                        } else {
+                            label.classList.add('opacity-60');
+                        }
+                    });
+                } else if (q.displayType === 'drag_drop') {
+                    qContainer.querySelectorAll('.pool-item').forEach(item => {
+                        item.removeAttribute('draggable');
+                        item.onclick = null;
+                        item.classList.remove('cursor-pointer', 'hover:border-pink-300', 'hover:bg-pink-50');
+                    });
+                    
+                    q.questions.forEach(subQ => {
+                        const drop = qContainer.querySelector(`#drop_${subQ.id}`);
+                        if(drop) {
+                            drop.onclick = null;
+                            drop.ondragover = null;
+                            drop.ondragleave = null;
+                            drop.ondrop = null;
+                            
+                            drop.classList.remove('text-pink-600', 'border-pink-200', 'cursor-pointer', 'hover:bg-white');
+                            const currentAnsId = state.answers[subQ.id];
+                            const isCorrect = currentAnsId === subQ.correct;
+                            
+                            if (isCorrect) {
+                                drop.classList.add('border-green-500', 'text-green-600', 'bg-green-50', 'border-solid');
+                                drop.classList.remove('border-dashed', 'border-gray-300');
+                            } else {
+                                drop.classList.add('border-red-500', 'text-red-600', 'bg-red-50', 'border-solid');
+                                drop.classList.remove('border-dashed', 'border-gray-300');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        function updateNavigator() {
+            DOM.navigator.grid.innerHTML = '';
+            
+            if(state.questionsList.length === 0) {
+                DOM.panes.floatingSubmit.classList.add('hidden');
+                return;
+            }
+
+            state.questionsList.forEach(q => {
+                const ans = state.answers[q.qId];
+                let bg = '';
+                
+                if (state.mode === 'TEST') {
+                    const isAnswered = ans && ans.toString().trim() !== '';
+                    bg = isAnswered ? 'bg-pink-500 text-white border-pink-500 shadow-sm' : 'bg-white text-gray-400 border-gray-200 hover:border-pink-300';
+                } else {
+                    const corr = (q.displayType === 'inline_blank') ? isBlankCorrect(ans, q.isCorrect) : (ans === q.isCorrect);
+                    bg = corr ? 'bg-green-500 text-white border-green-500' : ans ? 'bg-red-500 text-white border-red-500' : 'bg-gray-100 text-gray-400 border-gray-200';
+                }
+                
+                const btn = document.createElement('button');
+                btn.className = `w-8 h-8 rounded-md font-bold text-xs flex items-center justify-center border transition-colors flex-shrink-0 ${bg}`;
+                btn.textContent = q.absNum;
+                btn.onclick = () => { 
+                    if (state.currentPart !== q.partIndex) loadPart(q.partIndex); 
+                    setTimeout(() => {
+                        const targetId = 'container_' + (q.parentId || q.qId);
+                        const targetEl = DOM.panes.qContainer.querySelector(`#${targetId}`);
+                        if(targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100); 
+                };
+                DOM.navigator.grid.appendChild(btn);
+            });
+
+            if(state.mode === 'TEST') DOM.panes.floatingSubmit.classList.remove('hidden');
+            else DOM.panes.floatingSubmit.classList.add('hidden');
+        }
+
+        function hideTooltip() { DOM.tooltip.container.classList.remove('visible'); }
+
+        window.locateInPassage = function(targetId) {
+            document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+            
+            
+            const targetIds = [targetId].concat(
+                Array.from(DOM.panes.pContainer.querySelectorAll(`[id^="${targetId}_alt"]`)).map(el => el.id)
+            );
+            let found = false;
+
+            targetIds.forEach(id => {
+                const targetEl = DOM.panes.pContainer.querySelector(`#${id}`);
+                if (targetEl) {
+                    if (!found) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        found = true;
+                    }
+                    targetEl.classList.add('highlight-active');
+                    setTimeout(() => targetEl.classList.remove('highlight-active'), 3500);
+                }
+            });
+
+            if (!found) {
+                console.warn('Passage location target not found for:', targetId);
+                const pane = document.getElementById('pane-passage');
+                if (pane) pane.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
