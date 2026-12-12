@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PET Intensive Vol03 01 | Reading Mock Test</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+        /* Interactive Elements */
+        .vocab-word.mode-result {
+            border-bottom: 2px dashed #c084fc;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            background-color: rgba(192, 132, 252, 0.1);
+        }
+        .vocab-word.mode-result:hover { background-color: rgba(192, 132, 252, 0.2); }
+        
+        .option-label { transition: all 0.2s ease; }
+        .explanation-box {
+            max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, opacity 0.3s ease; opacity: 0;
+        }
+        .explanation-box.open { max-height: 800px; opacity: 1; margin-top: 0.5rem; }
+
+        /* Tooltip */
+        #vocab-tooltip {
+            position: fixed; z-index: 50; width: 300px;
+            pointer-events: none; opacity: 0; transform: translateY(10px);
+            transition: opacity 0.2s, transform 0.2s;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+        #vocab-tooltip.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+
+        .custom-scrollbar-hide::-webkit-scrollbar { display: none; }
+        .custom-scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Highlight Feature (Locate) */
+        .highlight-target { transition: all 0.4s ease; border-radius: 4px; padding: 0 2px; }
+        .highlight-active { background-color: #fce7f3; color: #be185d; font-weight: bold; box-shadow: 0 0 0 2px #fbcfe8; }
+
+        /* User Highlighting Feature */
+        .user-hl { transition: background-color 0.2s ease; border-radius: 3px; padding: 0 2px; cursor: pointer; }
+        .user-hl:hover { filter: brightness(0.95); }
+        .user-hl-yellow { background-color: #fef08a; } /* bg-yellow-200 */
+        .user-hl-green { background-color: #bbf7d0; } /* bg-green-200 */
+        .user-hl-pink { background-color: #fbcfe8; } /* bg-pink-200 */
+        
+        ::selection { background-color: #e2e8f0; color: inherit; }
+
+        /* Drag and Drop styling */
+        .pool-item-active { border-color: #ec4899 !important; background-color: #fdf2f8 !important; }
+        .drop-zone { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+        
+        /* Cached DOM State Utilities */
+        .result-element { display: none; }
+        .is-result-mode .result-element { display: block; }
+        .is-result-mode .test-element { display: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen w-screen overflow-hidden flex flex-col relative">
+    <!-- Header -->
+    <header class="flex-none bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center shadow-sm z-10 relative">
+        <div class="flex items-center gap-3">
+            <div class="bg-pink-500 text-white font-bold p-2 rounded-lg text-sm tracking-wider">PET</div>
+            <h1 class="font-bold text-lg md:text-xl text-gray-800 hidden sm:block">IELTS Chan Truong <span class="font-normal text-gray-500">| Reading Mock Test</span></h1>
+        </div>
+
+        <div id="test-header-actions" class="hidden items-center gap-4">
+            <div class="flex items-center gap-2 bg-gray-100 px-4 py-1.5 rounded-full border border-gray-200">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span id="timer-display" class="font-mono font-bold text-lg text-gray-700">60:00</span>
+            </div>
+            <button id="btn-submit-header" class="bg-pink-500 hover:bg-pink-600 text-white px-5 py-1.5 rounded-full font-semibold transition-colors shadow-sm text-sm">
+                Submit Test
+            </button>
+        </div>
+    </header>
+
+    <!-- Start View -->
+    <div id="view-start" class="flex-auto overflow-y-auto flex flex-col items-center justify-center p-6 bg-gray-50">
+        <div class="max-w-2xl w-full text-center">
+            <div class="mb-6 flex justify-center text-pink-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-900 mb-2">PET Intensive Vol03 01</h2>
+            <p class="text-gray-500 text-lg mb-8 uppercase tracking-widest font-medium">Academic Reading Module</p>
+
+            <div class="grid grid-cols-2 gap-4 mb-8">
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center shadow-sm">
+                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Duration</span>
+                    <span class="block text-2xl font-bold text-purple-600">60 Minutes</span>
+                </div>
+                <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center shadow-sm">
+                    <span class="block text-xs text-gray-400 font-bold uppercase tracking-wider mb-1">Structure</span>
+                    <span class="block text-2xl font-bold text-purple-600">3 Passages</span>
+                </div>
+            </div>
+
+            <div class="bg-pink-50 p-6 rounded-2xl border border-pink-100 mb-8 text-left shadow-sm">
+                <h3 class="font-bold text-pink-700 mb-3 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" /></svg>
+                    Instructions
+                </h3>
+                <ul class="space-y-3 text-sm text-pink-800/80">
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> You have exactly 60 minutes to complete all 3 parts of the test.</li>
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> You can highlight text in both the passage and questions. The highlights will persist!</li>
+                    <li class="flex items-start gap-2"><span class="mt-1 flex-none w-1.5 h-1.5 bg-pink-400 rounded-full"></span> Upon submission, you will receive a detailed score report and explanations.</li>
+                </ul>
+            </div>
+
+            <button id="btn-start" class="w-full sm:w-auto bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-12 rounded-full shadow-lg transition-all transform hover:scale-105 active:scale-95 text-lg">
+                Start Mock Test
+            </button>
+        </div>
+    </div>
+
+    <!-- Main View -->
+    <div id="view-main" class="hidden flex-auto flex flex-col overflow-hidden bg-white relative">
+        <!-- Result Banner -->
+        <div id="result-banner" class="hidden flex-none bg-gray-900 text-white p-4 md:px-8 flex-col sm:flex-row justify-between items-center gap-4 z-10 relative">
+            <div>
+                <h2 class="text-xl font-bold text-green-400">Mock Test Result</h2>
+                <p class="text-gray-400 text-sm">Review your performance and detailed explanations below.</p>
+            </div>
+            <div class="flex gap-4">
+                <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 text-center">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Raw Score</div>
+                    <div id="score-display" class="text-xl font-bold text-purple-400">--/40</div>
+                </div>
+                <div class="bg-gray-800 px-4 py-2 rounded-lg border border-gray-700 text-center">
+                    <div class="text-[10px] text-gray-500 uppercase font-bold tracking-widest">Time Used</div>
+                    <div id="time-taken-display" class="text-xl font-bold text-pink-400">--:--</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav id="part-tabs" class="flex-none bg-gray-50 border-b border-gray-200 px-4 md:px-8 flex gap-1 pt-2 z-10 relative"></nav>
+
+        <!-- Split View -->
+        <div class="flex-auto flex flex-col md:flex-row overflow-hidden min-h-0 bg-white">
+            <!-- Left Pane: Passage -->
+            <div id="pane-passage" class="flex-1 overflow-y-auto p-4 md:p-8 border-b md:border-b-0 md:border-r border-gray-200 relative">
+                <div class="max-w-3xl mx-auto">
+                    <h2 id="passage-title" class="text-2xl font-bold text-gray-900 mb-6 pb-4 border-b border-gray-100 italic"></h2>
+                    <!-- Cached Passages Container -->
+                    <div id="passage-content-container" class="prose prose-purple max-w-none text-gray-700 leading-relaxed space-y-6"></div>
+                </div>
+            </div>
+
+            <!-- Right Pane: Questions -->
+            <div id="pane-questions" class="flex-1 overflow-y-auto p-4 md:p-8 bg-gray-50 relative">
+                <div class="max-w-2xl mx-auto relative">
+                    <!-- Cached Questions Container -->
+                    <div id="questions-content-container" class="space-y-10 pb-20"></div>
+                    
+                    <div id="floating-submit-container" class="mt-12 text-center border-t border-gray-200 pt-8 hidden">
+                        <button id="btn-submit-bottom" class="bg-pink-500 hover:bg-pink-600 text-white font-bold py-4 px-10 rounded-2xl shadow-xl transition-all w-full sm:w-auto">
+                            Submit Complete Test
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Navigator -->
+        <div id="question-navigator" class="flex-none bg-white border-t border-gray-200 px-4 py-3 flex items-center justify-between z-20 shadow-lg relative">
+            <div class="flex items-center gap-3 overflow-x-auto flex-1 pb-1 custom-scrollbar-hide" id="navigator-scroll">
+                <span class="text-xs font-bold text-gray-400 whitespace-nowrap uppercase tracking-widest mr-2">Questions:</span>
+                <div id="navigator-grid" class="flex gap-2"></div>
+            </div>
+            <div id="navigator-legend" class="ml-4 pl-4 border-l border-gray-200 hidden md:flex items-center gap-4 text-[10px] text-gray-400 font-bold uppercase tracking-widest"></div>
+        </div>
+    </div>
+
+    <!-- Highlight Toolbar -->
+    <div id="highlight-toolbar" class="hidden fixed z-50 bg-white shadow-[0_10px_25px_-5px_rgba(0,0,0,0.2)] border border-gray-200 rounded-lg p-1.5 flex gap-1.5 transition-opacity transform -translate-x-1/2 -translate-y-full mt-[-10px]">
+        <button class="hl-btn bg-[#fef08a] hover:bg-[#fde047] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="yellow" title="Highlight Yellow"></button>
+        <button class="hl-btn bg-[#bbf7d0] hover:bg-[#86efac] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="green" title="Highlight Green"></button>
+        <button class="hl-btn bg-[#fbcfe8] hover:bg-[#f9a8d4] w-7 h-7 rounded-md border border-gray-200 shadow-sm transition-transform hover:scale-105 active:scale-95" data-color="pink" title="Highlight Pink"></button>
+        <div class="w-[1px] bg-gray-200 mx-0.5 my-1"></div>
+        <button class="hl-btn bg-white hover:bg-gray-100 text-gray-500 hover:text-red-500 w-7 h-7 rounded-md border border-gray-200 shadow-sm flex items-center justify-center transition-all" data-color="clear" title="Remove Highlight">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+        </button>
+    </div>
+
+    <!-- Vocab Tooltip -->
+    <div id="vocab-tooltip" class="bg-white rounded-2xl border border-gray-200 shadow-2xl p-0 overflow-hidden">
+        <div class="bg-purple-600 px-4 py-3 text-white flex justify-between items-center">
+            <div>
+                <h4 id="tt-word" class="font-bold text-lg leading-none">Word</h4>
+                <p id="tt-pron" class="text-purple-200 text-xs font-mono mt-1 italic">/pronunciation/</p>
+            </div>
+            <button id="btn-close-tooltip" class="text-purple-200 hover:text-white rounded-full p-1">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" /></svg>
+            </button>
+        </div>
+        <div class="p-5 bg-white space-y-4">
+            <div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">Tiếng Việt</span>
+                <p id="tt-vi" class="text-gray-900 font-bold text-sm"></p>
+            </div>
+            <div class="pt-3 border-t border-gray-100">
+                <span class="text-[10px] font-bold text-purple-400 uppercase tracking-widest block mb-1">Context</span>
+                <p id="tt-context" class="text-gray-600 text-sm leading-relaxed italic"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirm Submit Modal -->
+    <div id="submit-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="w-20 h-20 bg-pink-100 rounded-full flex items-center justify-center mx-auto mb-6 text-pink-500">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+            <h3 class="text-2xl font-bold text-center text-gray-900 mb-2">Finish Test?</h3>
+            <p id="modal-message" class="text-center text-gray-500 mb-8 px-4 leading-relaxed"></p>
+            <div class="flex gap-4">
+                <button id="btn-cancel-submit" class="flex-1 px-6 py-3 rounded-2xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-colors">Resume</button>
+                <button id="btn-confirm-submit" class="flex-1 px-6 py-3 rounded-2xl bg-pink-500 text-white font-bold hover:bg-pink-600 transition-colors shadow-lg">Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. MOCK DATA ---
+        // Question types: 'instruction' | 'radio' | 'inline_blanks' | 'drag_drop'.
+        // Evidence spans use id="loc_<questionId>" (extra spans: loc_<questionId>_alt).
+        // For typed blanks, separate accepted answers with | (e.g. "force|forces").
+        const TEST_DATA = {
+    "totalDurationSeconds": 3600,
+    "parts": [
+        {
+            "id": "part1",
+            "title": "Passage 1: The Davies Sisters",
+            "passage": "<p class=\"mb-6 italic text-gray-500\">Between 1908 and 1924, Gwendoline and Margaret Davies <span class=\"vocab-word\" data-en=\"Amassed\" data-vi=\"Tích lũy\" data-pron=\"/əˈmæst/\" data-context=\"Thu thập được một lượng lớn theo thời gian\">amassed</span> one of the largest collections of late-nineteenth and early-twentieth-century French paintings in Britain</p>\n<p class=\"mb-4\">Gwendoline (1882-1951) and Margaret (1884-1963) Davies were the granddaughters of David Davies, a Welshman who <span id=\"loc_p1_q1\" class=\"highlight-target\">amassed a fortune in the shipping and mining industries</span>. In 1907, when Gwendoline came into her <span class=\"vocab-word\" data-en=\"Inheritance\" data-vi=\"Tài sản thừa kế\" data-pron=\"/ɪnˈherɪtəns/\" data-context=\"Tiền hoặc tài sản nhận từ người đã mất\">inheritance</span> (Margaret would follow in 1909), the sisters were said to be the wealthiest unmarried women in Britain. <span id=\"loc_p1_q8\" class=\"highlight-target\">Their religious upbringing in rural Wales gave them a deep sense of social responsibility and they chose to use their inheritance for cultural and <span class=\"vocab-word\" data-en=\"Philanthropic\" data-vi=\"Từ thiện\" data-pron=\"/ˌfɪlənˈθrɒpɪk/\" data-context=\"Giúp đỡ người khác bằng việc quyên góp\">philanthropic</span>* purposes.</span></p>\n<p class=\"mb-4\">While there was no real family history of art collecting, <span id=\"loc_p1_q2\" class=\"highlight-target\">the sisters’ education was <span class=\"vocab-word\" data-en=\"Rigorously\" data-vi=\"Một cách nghiêm ngặt\" data-pron=\"/ˈrɪɡərəsli/\" data-context=\"Rất cẩn thận và có hệ thống\">rigorously</span> <span class=\"vocab-word\" data-en=\"Geared toward\" data-vi=\"Hướng đến, được thiết kế cho\" data-pron=\"/ɡɪəd təˈwɔːd/\" data-context=\"Được chuẩn bị cho một mục đích cụ thể\">geared toward</span> such pursuits.</span> Their London school focused on cultural rather than academic study, and they travelled <span class=\"vocab-word\" data-en=\"Extensively\" data-vi=\"Một cách rộng rãi\" data-pron=\"/ɪkˈstensɪvli/\" data-context=\"Ở phạm vi rất rộng\">extensively</span> with their <span class=\"vocab-word\" data-en=\"Governess\" data-vi=\"Gia sư nữ\" data-pron=\"/ˈɡʌvənəs/\" data-context=\"Người phụ nữ dạy học cho trẻ em trong gia đình\">governess</span>, Jane Blaker, visiting art galleries and <span id=\"loc_p1_q3\" class=\"highlight-target\">making extensive notes on the collections there</span>.</p>\n<p class=\"mb-4\">The sisters began to make regular art purchases from 1908, which roughly <span class=\"vocab-word\" data-en=\"Coincided\" data-vi=\"Trùng khớp về thời gian\" data-pron=\"/ˌkəʊɪnˈsaɪdɪd/\" data-context=\"Xảy ra cùng lúc\">coincided</span> with the dates of their inheritance. They took advice from various people, including the art dealer Hugh Blaker (the brother of Jane Blaker) and David Croal Thompson, who was also an art dealer. While it was long assumed that these men were largely responsible for the nature of the sisters’ collection, it has recently been accepted that Gwendoline and Margaret <span class=\"vocab-word\" data-en=\"Retained\" data-vi=\"Giữ lại\" data-pron=\"/rɪˈteɪnd/\" data-context=\"Tiếp tục giữ, không buông bỏ\">retained</span> a far more active role in the process.</p>\n<p class=\"mb-4\"><span id=\"loc_p1_q4\" class=\"highlight-target\">The sisters’ journals reveal their preference for <span class=\"vocab-word\" data-en=\"Old Master\" data-vi=\"Danh họa bậc thầy thời cổ\" data-pron=\"/əʊld ˈmɑːstə(r)/\" data-context=\"Họa sĩ châu Âu nổi tiếng trước năm 1800\">Old Master</span>** paintings.</span> Yet they <span class=\"vocab-word\" data-en=\"Initially\" data-vi=\"Ban đầu\" data-pron=\"/ɪˈnɪʃəli/\" data-context=\"Lúc đầu\">initially</span> made very few attempts to <span class=\"vocab-word\" data-en=\"Secure\" data-vi=\"Giành được, mua được\" data-pron=\"/sɪˈkjʊə(r)/\" data-context=\"Đạt được điều khó có\">secure</span> any such works. While the sisters were wealthy in relative terms, their income was nothing compared to the fortunes of American art collectors of this period, such as J. Pierpont Morgan. Quite simply, high quality Old Master works were, if not <span class=\"vocab-word\" data-en=\"Beyond their means\" data-vi=\"Vượt quá khả năng tài chính\" data-pron=\"/bɪˈjɒnd ðeə miːnz/\" data-context=\"Quá đắt so với số tiền họ có\">beyond their means</span>, then beyond what they were willing to pay for them. Instead, <span id=\"loc_p1_q9\" class=\"highlight-target\">their early purchases were of the <span class=\"vocab-word\" data-en=\"Fashionable\" data-vi=\"Hợp thời trang\" data-pron=\"/ˈfæʃnəbl/\" data-context=\"Được nhiều người ưa chuộng lúc đó\">fashionable</span>, safe variety, and included, for example, paintings by the French artist Jean-Baptiste-Camille Corot</span>.</p>\n<p class=\"mb-4\">However, it was only a few years before their collecting took a new direction and they turned to the work of the French <span class=\"vocab-word\" data-en=\"Impressionists\" data-vi=\"Họa sĩ trường phái Ấn tượng\" data-pron=\"/ɪmˈpreʃənɪsts/\" data-context=\"Họa sĩ Pháp cuối thế kỷ 19 vẽ theo ấn tượng ánh sáng\">Impressionists</span>***. We know that <span id=\"loc_p1_q10\" class=\"highlight-target\">Hugh Blaker, as a <span class=\"vocab-word\" data-en=\"Champion\" data-vi=\"Người ủng hộ nhiệt thành\" data-pron=\"/ˈtʃæmpiən/\" data-context=\"Người bênh vực một ý tưởng\">champion</span> of contemporary French art had a hand in the decision</span>, and we know also that they would have seen examples on their various trips to Paris. Whatever the precise reason for this change, <span id=\"loc_p1_q5\" class=\"highlight-target\">their first purchases of Impressionist art, made in October 1912, were scenes of Venice by the French artist Claude Monet</span>. Over the next 12 years, the sisters amassed the bulk of their Impressionist collection, including six further works by Monet, two more by Manet, and three by Renoir, including his well-known painting La Parisienne.</p>\n<p class=\"mb-4\">The First World War (1914-1918) played a part in the development of the sisters’ collection. Their initial response to the war effort was to finance the safe passage of artists from <span class=\"vocab-word\" data-en=\"Occupied\" data-vi=\"Bị chiếm đóng\" data-pron=\"/ˈɒkjupaɪd/\" data-context=\"Bị quân đội nước khác kiểm soát\">occupied</span> Belgium to Wales, as a <span class=\"vocab-word\" data-en=\"Humanitarian\" data-vi=\"Nhân đạo\" data-pron=\"/hjuːˌmænɪˈteəriən/\" data-context=\"Nhằm giúp đỡ con người đang gặp khó khăn\">humanitarian</span> act, but also with the hope of establishing a <span class=\"vocab-word\" data-en=\"Vibrant\" data-vi=\"Sôi động\" data-pron=\"/ˈvaɪbrənt/\" data-context=\"Đầy sức sống và năng lượng\">vibrant</span> artists’ community in the area. Later in the conflict, <span id=\"loc_p1_q6\" class=\"highlight-target\">both sisters decided to volunteer at a canteen for troops at Troyes, in northern France</span>; Gwendoline in 1916, followed by Margaret in 1917.</p>\n<p class=\"mb-4\">It was <span class=\"vocab-word\" data-en=\"Tedious\" data-vi=\"Tẻ nhạt\" data-pron=\"/ˈtiːdiəs/\" data-context=\"Nhàm chán và kéo dài\">tedious</span> and distressing work, which would have a permanent effect on Gwendoline’s health. Yet on one of numerous trips to nearby Paris, she visited the Bernheim-Jeune Gallery. Here she <span class=\"vocab-word\" data-en=\"Acquired\" data-vi=\"Mua được\" data-pron=\"/əˈkwaɪəd/\" data-context=\"Có được thứ gì\">acquired</span> two works by Cézanne - Provençal Landscape and The François Zola Dam. <span id=\"loc_p1_q11\" class=\"highlight-target\">The paintings were shipped directly to Bath, England, where they became the first works by Cézanne to go on display in a public gallery in Britain.</span></p>\n<p class=\"mb-4\"><span class=\"vocab-word\" data-en=\"Commentators\" data-vi=\"Nhà bình luận\" data-pron=\"/ˈkɒmənteɪtəz/\" data-context=\"Người đưa ra nhận xét về một chủ đề\">Commentators</span> have often described the sisters as unlikely <span class=\"vocab-word\" data-en=\"Pioneer\" data-vi=\"Người tiên phong\" data-pron=\"/ˌpaɪəˈnɪə(r)/\" data-context=\"Người đầu tiên làm điều gì đó\">pioneer</span> collectors. Much is made of their <span class=\"vocab-word\" data-en=\"Isolation\" data-vi=\"Sự cô lập\" data-pron=\"/ˌaɪsəˈleɪʃn/\" data-context=\"Tình trạng sống tách biệt khỏi người khác\">isolation</span> in rural Wales and the fact that <span id=\"loc_p1_q7\" class=\"highlight-target\">they didn’t make friends with artists or gallery owners</span>. Yet they didn’t feel <span class=\"vocab-word\" data-en=\"Obliged\" data-vi=\"Cảm thấy bắt buộc\" data-pron=\"/əˈblaɪdʒd/\" data-context=\"Cảm thấy phải làm điều gì\">obliged</span> to follow fashionable tastes and were free to pursue their own preferences. Although they relied on a trusted circle of <span class=\"vocab-word\" data-en=\"Advisers\" data-vi=\"Cố vấn\" data-pron=\"/ədˈvaɪzəz/\" data-context=\"Người đưa ra lời khuyên\">advisers</span>, they made frequent trips to London and Paris, and also regularly had paintings sent to their home for consideration.</p>\n<p class=\"mb-4\"><span id=\"loc_p1_q12\" class=\"highlight-target\">By the early 1920s, Gwendoline felt increasingly uncomfortable buying art works when faced with the poverty and social <span class=\"vocab-word\" data-en=\"Upheaval\" data-vi=\"Biến động lớn\" data-pron=\"/ʌpˈhiːvl/\" data-context=\"Sự xáo trộn mạnh trong xã hội\">upheaval</span> created by the First World War.</span> Her philanthropic pursuits then became focused almost exclusively on social causes and the development of the sisters’ home at Gregynog Hall into a conference center and venue for the Gregynog Festival of Music and Poetry. Gwendoline made her final art purchase in March 1926. Margaret also stopped collecting around this time, but started again in the 1930s acquiring, on a relatively small scale, work by contemporary British artists.</p>\n<p class=\"mb-4\"><span id=\"loc_p1_q13\" class=\"highlight-target\">The sisters collected French Impressionist paintings at a time when such art was <span class=\"vocab-word\" data-en=\"Routinely\" data-vi=\"Thường xuyên\" data-pron=\"/ruːˈtiːnli/\" data-context=\"Như một lệ thường\">routinely</span> ignored by individuals and institutions alike.</span> The Gwendoline and Margaret Davies collection, <span class=\"vocab-word\" data-en=\"Donated\" data-vi=\"Được hiến tặng\" data-pron=\"/dəʊˈneɪtɪd/\" data-context=\"Được cho đi mà không lấy tiền\">donated</span> in 1951 and 1963 respectively to the National Museum Wales, contains major examples of work by leading French Impressionists. In collecting paintings that they loved, the sisters created a lasting and meaningful cultural <span class=\"vocab-word\" data-en=\"Legacy\" data-vi=\"Di sản\" data-pron=\"/ˈleɡəsi/\" data-context=\"Điều để lại cho đời sau\">legacy</span> for the people of Wales and beyond.</p>\n<p class=\"mb-2 text-xs text-gray-500\">* philanthropic: seeking to promote the welfare of others, often by charitable funding</p>\n<p class=\"mb-2 text-xs text-gray-500\">** Old Master: a highly respected artist of great skill who worked in Europe before about 1800</p>\n<p class=\"mb-2 text-xs text-gray-500\">*** Impressionist: an artist with a style of painting that developed in France in the late 1800s</p>",
+            "questions": [
+                {
+                    "id": "p1_q1_7_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 1–7</h3><p class=\"text-gray-700\">Complete the notes below. Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.</p></div>"
+                },
+                {
+                    "id": "p1_q1_7",
+                    "displayType": "inline_blanks",
+                    "html": "<div class=\"bg-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm text-gray-800 text-sm leading-loose\"><h4 class=\"font-bold text-base text-gray-900 mb-4\">Gwendoline and Margaret Davies</h4><p class=\"font-bold text-indigo-900\">Family and early life</p><ul class=\"list-disc ml-6 space-y-2 mb-4\"><li>their grandfather’s wealth came from <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">1</span><input type=\"text\" data-qid=\"p1_q1\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> and transportation businesses</li><li>their upbringing gave them a sense of social responsibility</li><li>their <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">2</span><input type=\"text\" data-qid=\"p1_q2\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> was designed to give them an interest in activities such as collecting art</li><li>their governess took them on trips to art galleries</li><li>they took lengthy <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">3</span><input type=\"text\" data-qid=\"p1_q3\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> about the things they saw in art galleries</li></ul><p class=\"font-bold text-indigo-900\">The sisters as art collectors</p><ul class=\"list-disc ml-6 space-y-2 mb-4\"><li>their <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">4</span><input type=\"text\" data-qid=\"p1_q4\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> showed they liked Old Master paintings, but they were expensive to buy</li><li>their early purchases were safe, popular paintings</li><li>the first Impressionist paintings they bought showed places in <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">5</span><input type=\"text\" data-qid=\"p1_q5\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span></li></ul><p class=\"font-bold text-indigo-900\">Impact of First World War</p><ul class=\"list-disc ml-6 space-y-2 mb-4\"><li>they helped bring artists from Belgium to Wales</li><li>they worked in a <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">6</span><input type=\"text\" data-qid=\"p1_q6\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> for soldiers in France</li></ul><p class=\"font-bold text-indigo-900\">Opinions about the sisters as art collectors</p><ul class=\"list-disc ml-6 space-y-2\"><li>were not considered typical collectors - they lived in isolation in the countryside and did not have any <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">7</span><input type=\"text\" data-qid=\"p1_q7\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> who were artists</li></ul></div>",
+                    "blanks": [
+                        {
+                            "id": "p1_q1",
+                            "correct": "mining",
+                            "explanation": "Paragraph 1: David Davies made a fortune “in the shipping and mining industries” – shipping is the transportation business, so mining completes the note."
+                        },
+                        {
+                            "id": "p1_q2",
+                            "correct": "education",
+                            "explanation": "Paragraph 2: “the sisters’ education was rigorously geared toward such pursuits”."
+                        },
+                        {
+                            "id": "p1_q3",
+                            "correct": "notes",
+                            "explanation": "Paragraph 2: they visited galleries “making extensive notes on the collections there”."
+                        },
+                        {
+                            "id": "p1_q4",
+                            "correct": "journals",
+                            "explanation": "Paragraph 4: “The sisters’ journals reveal their preference for Old Master paintings.”"
+                        },
+                        {
+                            "id": "p1_q5",
+                            "correct": "venice",
+                            "explanation": "Paragraph 5: their first Impressionist purchases “were scenes of Venice by the French artist Claude Monet”."
+                        },
+                        {
+                            "id": "p1_q6",
+                            "correct": "canteen",
+                            "explanation": "Paragraph 6: both sisters “volunteer[ed] at a canteen for troops at Troyes, in northern France”."
+                        },
+                        {
+                            "id": "p1_q7",
+                            "correct": "friends|friend",
+                            "explanation": "Paragraph 8: commentators note “the fact that they didn’t make friends with artists or gallery owners”."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q8_13_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 8–13</h3><p class=\"text-gray-700\">Do the following statements agree with the information given in Reading Passage 1?</p><div class=\"mt-4 space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-200\"><p><strong class=\"text-gray-900\">TRUE</strong> - if the statement agrees with the information</p><p><strong class=\"text-gray-900\">FALSE</strong> - if the statement contradicts the information</p><p><strong class=\"text-gray-900\">NOT GIVEN</strong> - if there is no information on this</p></div></div>"
+                },
+                {
+                    "id": "p1_q8",
+                    "displayType": "radio",
+                    "text": "The Davies sisters’ childhood influenced the way they decided to use their wealth.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 1: their religious upbringing gave them “a deep sense of social responsibility”, so they chose to use their inheritance for cultural and philanthropic purposes."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q9",
+                    "displayType": "radio",
+                    "text": "The Jean-Baptiste-Camille Corot paintings in the Davies sisters’ collection were purchased from a gallery in France.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 4 says their early purchases included paintings by Corot, but it does not say where or from whom they were bought."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q10",
+                    "displayType": "radio",
+                    "text": "Hugh Blaker opposed the Davies sisters’ decision to buy art by French Impressionists.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 5: Blaker, “as a champion of contemporary French art”, “had a hand in the decision” – he supported it."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q11",
+                    "displayType": "radio",
+                    "text": "The exhibition of Cézanne paintings at the Bath gallery was very popular with the public.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7 says the paintings were the first Cézanne works displayed in a British public gallery, but nothing is said about public reaction."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q12",
+                    "displayType": "radio",
+                    "text": "The impact of the First World War encouraged Gwendoline to reconsider her interest in collecting art.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 9: by the early 1920s she felt uncomfortable buying art “when faced with the poverty and social upheaval created by the First World War”, and she made her final purchase in 1926."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p1_q13",
+                    "displayType": "radio",
+                    "text": "The Davies sisters bought French Impressionist art during a period when very few people were doing so.",
+                    "options": [
+                        {
+                            "id": "true",
+                            "text": "TRUE",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 10: they collected Impressionist paintings “at a time when such art was routinely ignored by individuals and institutions alike”."
+                        },
+                        {
+                            "id": "false",
+                            "text": "FALSE",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "part2",
+            "title": "Passage 2: Why we need silence",
+            "passage": "<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">A</span>Humans are finely <span class=\"vocab-word\" data-en=\"Attuned\" data-vi=\"Nhạy cảm, thích nghi\" data-pron=\"/əˈtjuːnd/\" data-context=\"Rất nhạy với điều gì đó\">attuned</span> to noise, and for good reason. From an <span class=\"vocab-word\" data-en=\"Evolutionary\" data-vi=\"Thuộc tiến hóa\" data-pron=\"/ˌiːvəˈluːʃənri/\" data-context=\"Liên quan đến sự phát triển của loài\">evolutionary</span> perspective, sounds give us vital information, helping us <span class=\"vocab-word\" data-en=\"Navigate\" data-vi=\"Định hướng, di chuyển\" data-pron=\"/ˈnævɪɡeɪt/\" data-context=\"Tìm đường trong môi trường xung quanh\">navigate</span> the world and avoid danger. To help ensure loud or unexpected noises get the attention they deserve, our internal chemistry alters in response to them. <span id=\"loc_p2_q16\" class=\"highlight-target\">Our blood pressure goes up, muscles tense and glands release <span class=\"vocab-word\" data-en=\"Hormones\" data-vi=\"Hormone\" data-pron=\"/ˈhɔːməʊnz/\" data-context=\"Chất hóa học điều khiển hoạt động cơ thể\">hormones</span> that prepare us for fight or flight.</span> In the short term, this is a good thing. When we are exposed to too much noise over the long term, however, those responses can lead to a <span class=\"vocab-word\" data-en=\"Multitude\" data-vi=\"Vô số\" data-pron=\"/ˈmʌltɪtjuːd/\" data-context=\"Một số lượng rất lớn\">multitude</span> of health issues, from sleep <span class=\"vocab-word\" data-en=\"Disturbance\" data-vi=\"Sự rối loạn\" data-pron=\"/dɪˈstɜːbəns/\" data-context=\"Điều làm gián đoạn trạng thái bình thường\">disturbance</span> to even <span class=\"vocab-word\" data-en=\"Cardiovascular\" data-vi=\"Tim mạch\" data-pron=\"/ˌkɑːdiəʊˈvæskjələ(r)/\" data-context=\"Liên quan đến tim và mạch máu\">cardiovascular</span> disease.</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">B</span>The World Health Organization has recently <span class=\"vocab-word\" data-en=\"Designated\" data-vi=\"Chỉ định, xác định\" data-pron=\"/ˈdezɪɡneɪtɪd/\" data-context=\"Chính thức gọi là\">designated</span> excessive noise as an ‘<span class=\"vocab-word\" data-en=\"Underestimated\" data-vi=\"Bị đánh giá thấp\" data-pron=\"/ˌʌndərˈestɪmeɪtɪd/\" data-context=\"Cho rằng nhỏ hơn thực tế\">underestimated</span> threat’ to public health, and has said that <span id=\"loc_p2_q15\" class=\"highlight-target\">people living in cities such as Mumbai, Tokyo and Buenos Aires are being exposed to far more than the recommended 40 <span class=\"vocab-word\" data-en=\"Decibels\" data-vi=\"Đơn vị đo độ ồn\" data-pron=\"/ˈdesɪbelz/\" data-context=\"Đơn vị đo mức âm thanh\">decibels</span> of noise at night</span>. A report from the European Environment Agency concluded that noise was an ongoing and widespread issue in Europe, with <span id=\"loc_p2_q15_alt\" class=\"highlight-target\">at least 1 in 5 people <span class=\"vocab-word\" data-en=\"Consistently\" data-vi=\"Liên tục\" data-pron=\"/kənˈsɪstəntli/\" data-context=\"Một cách đều đặn, không đổi\">consistently</span> exposed to levels considered harmful to health</span>. ‘There are no “earlids” that can protect your brain from noise,’ says Nick Antonio, an acoustic consultant who has contributed to the British and international standards for noise.</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">C</span>The good news is that several cities have been working to turn the volume down. One of the first to do so was London. ‘<span id=\"loc_p2_q14_alt\" class=\"highlight-target\">By providing recommendations for quieter buses, reducing noise from roads and also controlling noise from aircraft, they were able to make the city quieter</span>,’ says Antonio. <span id=\"loc_p2_q14\" class=\"highlight-target\">Other cities have introduced noise-reducing road coatings, for instance, alongside greenery that <span class=\"vocab-word\" data-en=\"Muffles\" data-vi=\"Làm giảm âm thanh\" data-pron=\"/ˈmʌflz/\" data-context=\"Làm tiếng ồn nhỏ đi\">muffles</span> sound. Some solutions are more specific: Washington DC’s ban on petrol-powered leaf blowers came into effect recently, while in New York City, <span class=\"vocab-word\" data-en=\"Legislation\" data-vi=\"Luật pháp\" data-pron=\"/ˌledʒɪsˈleɪʃn/\" data-context=\"Các đạo luật do chính phủ ban hành\">legislation</span> has been approved to fine people who <span class=\"vocab-word\" data-en=\"Modify\" data-vi=\"Sửa đổi\" data-pron=\"/ˈmɒdɪfaɪ/\" data-context=\"Thay đổi một phần\">modify</span> their vehicles to make them noisier.</span> ‘People are seeing the benefits of these more quiet environments in their cities,’ Antonio says. ‘<span id=\"loc_p2_q23\" class=\"highlight-target\">I expect we will see much more of this in the future.</span>’</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">D</span>Researchers are also seeking to understand what aspects of silent experiences are most beneficial to our health. One of the best-researched is the <span class=\"vocab-word\" data-en=\"Flotation\" data-vi=\"Sự nổi\" data-pron=\"/fləʊˈteɪʃn/\" data-context=\"Trạng thái nổi trên mặt nước\">flotation</span> tank: a lightproof, soundproof tank of salt water in which a person floats as a form of deep relaxation. While some people experience altered perception in the tanks, involving subtle humming sounds and visual effects, these effects are <span class=\"vocab-word\" data-en=\"Benign\" data-vi=\"Vô hại, lành tính\" data-pron=\"/bɪˈnaɪn/\" data-context=\"Không gây hại\">benign</span> and do not <span class=\"vocab-word\" data-en=\"Detract\" data-vi=\"Làm giảm giá trị\" data-pron=\"/dɪˈtrækt/\" data-context=\"Làm cho kém tốt đi\">detract</span> from the benefits of the experience, says Justin Feinstein, a clinical neuropsychologist. ‘When you don’t have external <span class=\"vocab-word\" data-en=\"Sensory\" data-vi=\"Thuộc giác quan\" data-pron=\"/ˈsensəri/\" data-context=\"Liên quan đến các giác quan\">sensory</span> <span class=\"vocab-word\" data-en=\"Stimuli\" data-vi=\"Các kích thích\" data-pron=\"/ˈstɪmjulaɪ/\" data-context=\"Những thứ gây phản ứng ở cơ thể\">stimuli</span> coming in, <span id=\"loc_p2_q24\" class=\"highlight-target\">the brain tries to fill the <span class=\"vocab-word\" data-en=\"Void\" data-vi=\"Khoảng trống\" data-pron=\"/vɔɪd/\" data-context=\"Không gian trống rỗng\">void</span> to make sense of this dark and silent world</span>,’ he explains. ‘In these tanks, <span id=\"loc_p2_q24_alt\" class=\"highlight-target\">some people can even hear the sound of their eyes blinking</span>,’ says Feinstein. ‘But <span id=\"loc_p2_q18\" class=\"highlight-target\">it is the ability to focus on the breath that helps people reach a relaxed or meditative state</span>.’</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">E</span>To further explore flotation tanks as a <span class=\"vocab-word\" data-en=\"Therapeutic\" data-vi=\"Có tác dụng chữa trị\" data-pron=\"/ˌθerəˈpjuːtɪk/\" data-context=\"Giúp cải thiện sức khỏe\">therapeutic</span> tool, Feinstein and his colleagues <span class=\"vocab-word\" data-en=\"Recruited\" data-vi=\"Tuyển (người tham gia)\" data-pron=\"/rɪˈkruːtɪd/\" data-context=\"Mời tham gia một nghiên cứu\">recruited</span> 50 people with a variety of conditions related to stress and had them <span id=\"loc_p2_q19\" class=\"highlight-target\">answer a questionnaire prior to and following a flotation session</span>. Participants reported decreases in muscle tension, pain and symptoms of their conditions after a single, 1-hour float, alongside <span id=\"loc_p2_q20\" class=\"highlight-target\">an increase in feelings of relaxation and overall wellbeing</span>.</p>\n<p class=\"mb-4\">Less is known about what effects sensory <span class=\"vocab-word\" data-en=\"Deprivation\" data-vi=\"Sự thiếu hụt, tước đoạt\" data-pron=\"/ˌdeprɪˈveɪʃn/\" data-context=\"Tình trạng bị lấy đi điều cần thiết\">deprivation</span> can have on the brain. To investigate, Feinstein’s team had 48 people participate in either three 90-minute float sessions or three 90-minute periods of relaxing on a chair which reclined. Participants had their brains scanned using functional magnetic resonance imaging at the beginning and end of the trial. <span id=\"loc_p2_q21\" class=\"highlight-target\">Float sessions uniquely decreased activity in the default mode network (DMN), a collection of brain regions commonly linked with depression.</span> Feinstein says it is an exciting finding, because flotation tanks seem to offer a way of ‘resetting’ our nervous system to prevent it from getting out of balance.</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">F</span><span class=\"vocab-word\" data-en=\"Neurobiologist\" data-vi=\"Nhà sinh học thần kinh\" data-pron=\"/ˌnjʊərəʊbaɪˈɒlədʒɪst/\" data-context=\"Nhà khoa học nghiên cứu hệ thần kinh\">Neurobiologist</span> Tal Dotan Ben-Soussan is also an <span class=\"vocab-word\" data-en=\"Advocate\" data-vi=\"Người ủng hộ\" data-pron=\"/ˈædvəkət/\" data-context=\"Người công khai ủng hộ điều gì\">advocate</span> of silence as a therapy. ‘When we find ways to be quiet, we are not only quiet in our environment, but quiet in our inner selves,’ she explains. ‘<span id=\"loc_p2_q26\" class=\"highlight-target\">This allows us to be more aware of what is happening around us and what the situation may require from us so we can provide [a more] adequate response.</span>’</p>\n<p class=\"mb-4\">Not everyone will benefit from silence to the same extent, but Ben-Soussan says one characteristic is key: the person must need to want to engage in the experience. ‘We see from animal models and human studies that <span class=\"vocab-word\" data-en=\"Volition\" data-vi=\"Ý chí tự nguyện\" data-pron=\"/vəˈlɪʃn/\" data-context=\"Việc tự mình quyết định làm\">volition</span> and <span class=\"vocab-word\" data-en=\"Intentionality\" data-vi=\"Tính chủ ý\" data-pron=\"/ɪnˌtenʃəˈnæləti/\" data-context=\"Việc làm có chủ đích\">intentionality</span> is important,’ she says. ‘<span id=\"loc_p2_q22\" class=\"highlight-target\">When people do not want silence, it can be very distressing.</span>’</p>\n<p class=\"mb-4\"><span class=\"inline-flex items-center justify-center w-6 h-6 mr-2 rounded-full bg-purple-100 text-purple-700 text-xs font-bold align-middle\">G</span>Eric Pfeifer, a psychotherapy researcher, also <span class=\"vocab-word\" data-en=\"Concedes\" data-vi=\"Thừa nhận\" data-pron=\"/kənˈsiːdz/\" data-context=\"Công nhận điều gì đó là đúng\">concedes</span> that some people may not benefit from silence, particularly those who are in a <span class=\"vocab-word\" data-en=\"Heightened\" data-vi=\"Tăng cao\" data-pron=\"/ˈhaɪtnd/\" data-context=\"Mạnh hơn bình thường\">heightened</span> state of stress. ‘People in these states may not be able to relax or calm down in a silent condition,’ he says. Professional guidance can be useful, he adds, allowing people to approach silence slowly so that they can gradually enjoy the benefits. And Pfeifer is convinced that silence is more <span class=\"vocab-word\" data-en=\"Attainable\" data-vi=\"Có thể đạt được\" data-pron=\"/əˈteɪnəbl/\" data-context=\"Có khả năng làm được\">attainable</span> in everyday life than people think. First, complete silence isn’t necessary. <span id=\"loc_p2_q17\" class=\"highlight-target\">In a recent study, he found that participants reported more relaxation and less boredom when they sat quietly in an outdoor garden compared with a completely silent room.</span> Second, <span id=\"loc_p2_q25\" class=\"highlight-target\">Pfeifer believes we don’t need a lot of silence to gain benefits</span>. ‘You don’t need to spend hours in silence,’ he says. ‘<span id=\"loc_p2_q25_alt\" class=\"highlight-target\">It is likely better to have more frequency of silence for a few minutes at a time than a longer period of silence only once a week.</span> Just finding those places in your daily life where you can find some silence... can make a big difference.’</p>",
+            "questions": [
+                {
+                    "id": "p2_q14_17_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 14–17</h3><p class=\"text-gray-700\">Reading Passage 2 has seven sections, <strong>A–G</strong>. Which section contains the following information? Drag and drop the correct section into each box.</p></div>"
+                },
+                {
+                    "id": "p2_q14_17",
+                    "displayType": "drag_drop",
+                    "poolLabel": "Sections",
+                    "isReusable": true,
+                    "pool": [
+                        {
+                            "id": "A",
+                            "text": "Section A"
+                        },
+                        {
+                            "id": "B",
+                            "text": "Section B"
+                        },
+                        {
+                            "id": "C",
+                            "text": "Section C"
+                        },
+                        {
+                            "id": "D",
+                            "text": "Section D"
+                        },
+                        {
+                            "id": "E",
+                            "text": "Section E"
+                        },
+                        {
+                            "id": "F",
+                            "text": "Section F"
+                        },
+                        {
+                            "id": "G",
+                            "text": "Section G"
+                        }
+                    ],
+                    "questions": [
+                        {
+                            "id": "p2_q14",
+                            "text": "14. examples of strategies to decrease the noise that the public are exposed to",
+                            "correct": "C",
+                            "explanation": "Section C: London recommended quieter buses and controlled road and aircraft noise; other cities use noise-reducing road coatings, greenery, leaf-blower bans and fines for noisy vehicles."
+                        },
+                        {
+                            "id": "p2_q15",
+                            "text": "15. data indicating the extent of the problem of excessive noise",
+                            "correct": "B",
+                            "explanation": "Section B: WHO figures on city noise at night (above the recommended 40 decibels) and a European report that at least 1 in 5 people are exposed to harmful levels."
+                        },
+                        {
+                            "id": "p2_q16",
+                            "text": "16. a description of physiological changes in our bodies when we hear sudden noises",
+                            "correct": "A",
+                            "explanation": "Section A: blood pressure rises, muscles tense and glands release hormones preparing us for fight or flight."
+                        },
+                        {
+                            "id": "p2_q17",
+                            "text": "17. evidence that a relatively quiet environment can be more beneficial than a totally silent one",
+                            "correct": "G",
+                            "explanation": "Section G: participants felt more relaxed and less bored sitting in an outdoor garden than in a completely silent room."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q18_21_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 18–21</h3><p class=\"text-gray-700\">Complete the summary below. Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.</p></div>"
+                },
+                {
+                    "id": "p2_q18_21",
+                    "displayType": "inline_blanks",
+                    "html": "<div class=\"bg-gray-50 border border-gray-200 p-6 rounded-2xl shadow-sm text-gray-800 text-sm leading-loose\"><h4 class=\"font-bold text-base text-gray-900 mb-4\">Flotation Tanks</h4><p class=\"mb-3\">According to Justin Feinstein, flotation tanks allow people to concentrate on their own <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">18</span><input type=\"text\" data-qid=\"p2_q18\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> which helps them relax and enables them to meditate.</p><p class=\"mb-3\">Feinstein and his colleagues conducted an experiment in which 50 people, who were all suffering from stress and related issues, were given a <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">19</span><input type=\"text\" data-qid=\"p2_q19\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span> to complete before and after using a flotation tank. Participants reported a reduction in their symptoms after an hour in the tank, together with signs of relaxation and improved general <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">20</span><input type=\"text\" data-qid=\"p2_q20\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span>.</p><p>In another experiment, the researchers had 48 people spend periods of 90 minutes either lying back in a chair or floating in a tank. Brain scans then revealed that those people who had been in a tank had decreased activity in parts of the brain associated with <span class=\"inline-flex items-center gap-1 align-middle mx-1\"><span class=\"inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold\">21</span><input type=\"text\" data-qid=\"p2_q21\" class=\"inline-blank w-36 px-3 py-1 border-2 border-gray-300 bg-white focus:outline-none focus:border-pink-500 font-bold text-indigo-900 transition-colors shadow-sm rounded-lg text-sm\" placeholder=\"Answer\" maxlength=\"30\"></span>.</p></div>",
+                    "blanks": [
+                        {
+                            "id": "p2_q18",
+                            "correct": "breath",
+                            "explanation": "Section D: “it is the ability to focus on the breath that helps people reach a relaxed or meditative state”."
+                        },
+                        {
+                            "id": "p2_q19",
+                            "correct": "questionnaire",
+                            "explanation": "Section E: the 50 participants were asked to “answer a questionnaire prior to and following a flotation session”."
+                        },
+                        {
+                            "id": "p2_q20",
+                            "correct": "wellbeing|well-being",
+                            "explanation": "Section E: participants reported “an increase in feelings of relaxation and overall wellbeing”."
+                        },
+                        {
+                            "id": "p2_q21",
+                            "correct": "depression",
+                            "explanation": "Section E: float sessions decreased activity in the default mode network, “commonly linked with depression”."
+                        }
+                    ]
+                },
+                {
+                    "id": "p2_q22_26_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 22–26</h3><p class=\"text-gray-700\">Match each statement with the correct person, <strong>A, B, C or D</strong>. Drag and drop the correct letter into each box. <em>NB You may use any letter more than once.</em></p></div>"
+                },
+                {
+                    "id": "p2_q22_26",
+                    "displayType": "drag_drop",
+                    "poolLabel": "List of People",
+                    "isReusable": true,
+                    "pool": [
+                        {
+                            "id": "A",
+                            "text": "A. Nick Antonio"
+                        },
+                        {
+                            "id": "B",
+                            "text": "B. Justin Feinstein"
+                        },
+                        {
+                            "id": "C",
+                            "text": "C. Tal Dotan Ben-Soussan"
+                        },
+                        {
+                            "id": "D",
+                            "text": "D. Eric Pfeifer"
+                        }
+                    ],
+                    "questions": [
+                        {
+                            "id": "p2_q22",
+                            "text": "22. It is unpleasant and upsetting for people to be placed in a silent environment against their will.",
+                            "correct": "C",
+                            "explanation": "Section F: Ben-Soussan says, “When people do not want silence, it can be very distressing.”"
+                        },
+                        {
+                            "id": "p2_q23",
+                            "text": "23. The trend towards creating quieter urban locations is likely to increase in the coming years.",
+                            "correct": "A",
+                            "explanation": "Section C: Antonio says, “I expect we will see much more of this in the future.”"
+                        },
+                        {
+                            "id": "p2_q24",
+                            "text": "24. When our body’s senses are completely deprived of input, our minds compensate for this by creating the illusion of images and sounds.",
+                            "correct": "B",
+                            "explanation": "Section D: Feinstein explains that the brain “tries to fill the void” and some people even hear the sound of their eyes blinking."
+                        },
+                        {
+                            "id": "p2_q25",
+                            "text": "25. Even a short amount of silent time can have a positive impact.",
+                            "correct": "D",
+                            "explanation": "Section G: Pfeifer says we don’t need hours of silence – a few minutes at a time, more frequently, is likely better."
+                        },
+                        {
+                            "id": "p2_q26",
+                            "text": "26. External and internal quietness makes us more conscious of events occurring in our surroundings and helps us react appropriately to these events.",
+                            "correct": "C",
+                            "explanation": "Section F: Ben-Soussan says being quiet outside and inside makes us “more aware of what is happening around us” so we can provide “adequate response”."
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "part3",
+            "title": "Passage 3: Book review: The World of Sugar by Ulbe Bosma",
+            "passage": "<p class=\"mb-4\">Ulbe Bosma’s The World of Sugar is a genuinely global history. Bosma discusses all the sugar-growing places of the world, beginning with Cuba and Java, the largest exporters of the early 20th century. But this is a history not just of cane sugar but also of beet sugar, an equally important form of traded sugar over the last hundred years. Beet sugar is grown mainly in Europe and the United States. <span id=\"loc_p3_q27\" class=\"highlight-target\">It has also been massively <span class=\"vocab-word\" data-en=\"Subsidised\" data-vi=\"Được trợ cấp\" data-pron=\"/ˈsʌbsɪdaɪzd/\" data-context=\"Được nhà nước hỗ trợ tiền\">subsidised</span> and sold at artificially low prices on world markets, threatening the <span class=\"vocab-word\" data-en=\"Livelihood\" data-vi=\"Sinh kế\" data-pron=\"/ˈlaɪvlihʊd/\" data-context=\"Cách kiếm sống\">livelihood</span> of producers of cane sugar.</span></p>\n<p class=\"mb-4\">Bosma’s discussion of the sugar market in Britain gives a sense of the book’s range. <span id=\"loc_p3_q28\" class=\"highlight-target\">The <span class=\"vocab-word\" data-en=\"Sweet-toothed\" data-vi=\"Thích đồ ngọt\" data-pron=\"/ˈswiːt tuːθt/\" data-context=\"Rất thích ăn đồ ngọt\">sweet-toothed</span> British first bought cane sugar from their own <span class=\"vocab-word\" data-en=\"Slavery-dependent\" data-vi=\"Phụ thuộc vào chế độ nô lệ\" data-pron=\"/ˈsleɪvəri dɪˈpendənt/\" data-context=\"Dựa vào lao động nô lệ\">slavery-dependent</span> colonial <span class=\"vocab-word\" data-en=\"Plantations\" data-vi=\"Đồn điền\" data-pron=\"/plænˈteɪʃnz/\" data-context=\"Trang trại lớn trồng một loại cây\">plantations</span>.</span> Following the <span class=\"vocab-word\" data-en=\"Abolition\" data-vi=\"Sự xóa bỏ\" data-pron=\"/ˌæbəˈlɪʃn/\" data-context=\"Việc chấm dứt chính thức\">abolition</span> of slavery in the British Empire, cane sugar was imported to Britain from places which <span class=\"vocab-word\" data-en=\"Retained\" data-vi=\"Giữ lại, duy trì\" data-pron=\"/rɪˈteɪnd/\" data-context=\"Tiếp tục áp dụng\">retained</span> the practice, such as Cuba and Brazil. <span id=\"loc_p3_q28_alt\" class=\"highlight-target\">Towards the end of the 19th century, the British started to import beet sugar from continental Europe.</span> Only in the 20th century was there a move to develop a national beet sugar industry.</p>\n<p class=\"mb-4\">The book provides a global labour history, investigating the wide range of labour <span class=\"vocab-word\" data-en=\"Regimes\" data-vi=\"Chế độ, hệ thống\" data-pron=\"/reɪˈʒiːmz/\" data-context=\"Cách tổ chức hoặc quản lý\">regimes</span> associated with growing sugar. <span id=\"loc_p3_q29\" class=\"highlight-target\">Contrary to popular belief, cane sugar production was never just restricted to large, dedicated plantations owned by rich men.</span> For example, in Java, a huge exporter of sugar in the early 20th century, sugar cane was grown together with rice in an extraordinarily <span class=\"vocab-word\" data-en=\"Labour-intensive\" data-vi=\"Cần nhiều sức lao động\" data-pron=\"/ˌleɪbər ɪnˈtensɪv/\" data-context=\"Đòi hỏi nhiều người làm việc\">labour-intensive</span> way by small farmers.</p>\n<p class=\"mb-4\">The World of Sugar is also a story of similarity and <span class=\"vocab-word\" data-en=\"Continuity\" data-vi=\"Sự liên tục\" data-pron=\"/ˌkɒntɪˈnjuːəti/\" data-context=\"Việc tiếp diễn không gián đoạn\">continuity</span> in sugar <span class=\"vocab-word\" data-en=\"Cultivation\" data-vi=\"Sự trồng trọt\" data-pron=\"/ˌkʌltɪˈveɪʃn/\" data-context=\"Việc chăm sóc cây trồng\">cultivation</span>. For example, <span id=\"loc_p3_q31\" class=\"highlight-target\">imported labour has been used for much large-scale production. German beet fields employed Polish workers; Mexicans and many others, including Sicilians, were vital to US sugar production.</span> Cane cutting, Bosma shows, remains a poorly paid and <span class=\"vocab-word\" data-en=\"Brutal\" data-vi=\"Tàn bạo\" data-pron=\"/ˈbruːtl/\" data-context=\"Rất khắc nghiệt\">brutal</span> business to this day in many places in the world. But as well as this, <span id=\"loc_p3_q32\" class=\"highlight-target\">the book is about the continuity of the use of traditional methods on small farms. In the mid 20th-century, this type of sugar production dominated in South Asia and Latin America.</span></p>\n<p class=\"mb-4\"><span id=\"loc_p3_q33\" class=\"highlight-target\">This is also a history of capitalists and sugar <span class=\"vocab-word\" data-en=\"Dynasties\" data-vi=\"Gia tộc quyền lực\" data-pron=\"/ˈdɪnəstiz/\" data-context=\"Các gia đình nắm quyền lực qua nhiều thế hệ\">dynasties</span>, as well as corporations that in some cases have remained influential over very long periods.</span> <span id=\"loc_p3_q34\" class=\"highlight-target\">Great firms and great interests have had <span class=\"vocab-word\" data-en=\"Profound\" data-vi=\"Sâu sắc\" data-pron=\"/prəˈfaʊnd/\" data-context=\"Có ảnh hưởng rất lớn\">profound</span> influence on the policies of states.</span> In many places - not just the British Caribbean but Cuba and the Philippines too - a powerful sugar <span class=\"vocab-word\" data-en=\"Bourgeoisie\" data-vi=\"Giai cấp tư sản\" data-pron=\"/ˌbʊəʒwɑːˈziː/\" data-context=\"Tầng lớp giàu có sở hữu doanh nghiệp\">bourgeoisie</span> played a major role in politics and <span id=\"loc_p3_q35\" class=\"highlight-target\">their interests were consequently protected by <span class=\"vocab-word\" data-en=\"Trade barriers\" data-vi=\"Rào cản thương mại\" data-pron=\"/treɪd ˈbæriəz/\" data-context=\"Quy định hạn chế nhập khẩu\">trade barriers</span> and <span class=\"vocab-word\" data-en=\"Subsidies\" data-vi=\"Khoản trợ cấp\" data-pron=\"/ˈsʌbsɪdiz/\" data-context=\"Tiền nhà nước hỗ trợ doanh nghiệp\">subsidies</span></span>. <span id=\"loc_p3_q36\" class=\"highlight-target\">In the battle for control of the industry, it was <span class=\"vocab-word\" data-en=\"Inevitably\" data-vi=\"Tất yếu\" data-pron=\"/ɪnˈevɪtəbli/\" data-context=\"Không thể tránh khỏi\">inevitably</span> the poor countries which came off worse.</span> All this is explored by Bosma with wonderful <span class=\"vocab-word\" data-en=\"Subtlety\" data-vi=\"Sự tinh tế\" data-pron=\"/ˈsʌtlti/\" data-context=\"Sự khéo léo, không lộ liễu\">subtlety</span> and control.</p>\n<p class=\"mb-4\">But sugar production was never just a matter of agriculture. It also involved the <span class=\"vocab-word\" data-en=\"Extraction\" data-vi=\"Sự chiết xuất\" data-pron=\"/ɪkˈstrækʃn/\" data-context=\"Việc lấy một chất ra khỏi nguyên liệu\">extraction</span>, close to the place of harvest, of <span class=\"vocab-word\" data-en=\"Sucrose\" data-vi=\"Đường sucrose\" data-pron=\"/ˈsuːkrəʊs/\" data-context=\"Loại đường có trong mía và củ cải\">sucrose</span> from the sugar plant, a process which required machinery powered by humans, animals, wind or steam. Further processes involved boiling (from the 19th century, this often involved vacuum systems) and the separation of sugar from other materials in a process known as <span class=\"vocab-word\" data-en=\"Refinement\" data-vi=\"Quá trình tinh chế\" data-pron=\"/rɪˈfaɪnmənt/\" data-context=\"Làm sạch để có sản phẩm tinh khiết\">refinement</span>. From very early on, sugar production was an energy-intensive industrial process, mostly taking place in the countryside and in refineries in centres of consumption, both small and large. The growth of the industry entailed a very rapid <span class=\"vocab-word\" data-en=\"Diffusion\" data-vi=\"Sự lan truyền\" data-pron=\"/dɪˈfjuːʒn/\" data-context=\"Việc lan rộng ra nhiều nơi\">diffusion</span> of ideas and techniques from one country to another. Cuba, for example, developed an extraordinarily dense system of railways to transport workers and cane, as well as steam-powered sugar factories. Particular varieties of cane sugar and beet sugar spread very rapidly across the world, in accordance with local needs and demands.</p>\n<p class=\"mb-4\"><span id=\"loc_p3_q37\" class=\"highlight-target\">Where once only tiny quantities of sugar could be produced, now new techniques, varieties, fertilisers, irrigation systems and much more have turned gleaming white sugar into a <span class=\"vocab-word\" data-en=\"Ubiquitous\" data-vi=\"Có mặt khắp nơi\" data-pron=\"/juːˈbɪkwɪtəs/\" data-context=\"Xuất hiện ở mọi nơi\">ubiquitous</span> chemical.</span> Over the same time, there has been a massive increase in consumption. <span id=\"loc_p3_q38\" class=\"highlight-target\">Once regarded as a luxury, sugar came to be promoted as a valuable source of energy.</span> But as the consumption of sugar has increased, so has the harm it does, whether to people’s teeth or weight. In the face of <span class=\"vocab-word\" data-en=\"Appalling\" data-vi=\"Kinh khủng\" data-pron=\"/əˈpɔːlɪŋ/\" data-context=\"Rất tồi tệ, gây sốc\">appalling</span> <span class=\"vocab-word\" data-en=\"Obstruction\" data-vi=\"Sự cản trở\" data-pron=\"/əbˈstrʌkʃn/\" data-context=\"Hành động ngăn chặn\">obstruction</span> from the sugar industry to attempts to reduce consumption, some countries have been forced to tax sugar in order to bring that about. The sugar industry has a history of attacking its critics and, when it comes to <span class=\"vocab-word\" data-en=\"Obesity\" data-vi=\"Bệnh béo phì\" data-pron=\"/əʊˈbiːsəti/\" data-context=\"Tình trạng thừa cân nghiêm trọng\">obesity</span>, of trying to blame fats, and lack of exercise and self-control. <span id=\"loc_p3_q39\" class=\"highlight-target\">And the recent past has seen worrying new developments in mass sweetening.</span> High-fructose corn syrup made from maize using an <span class=\"vocab-word\" data-en=\"Enzymatic\" data-vi=\"Thuộc enzym\" data-pron=\"/ˌenzɪˈmætɪk/\" data-context=\"Dùng enzym để tạo phản ứng hóa học\">enzymatic</span> process invented in Japan in the 1960s has a similar number of calories to table sugar but is far cheaper to produce. <span id=\"loc_p3_q40\" class=\"highlight-target\">It is now widely consumed, having been adopted in the making of soft drinks and a large number of processed foods</span>, and is regarded as a leading cause of obesity.</p>\n<p class=\"mb-4\">This is a wonderfully rich book, a model of global history, the history of production and the history of capitalism. Bosma avoids outbursts of emotion, <span class=\"vocab-word\" data-en=\"Celebratory\" data-vi=\"Mang tính ca ngợi\" data-pron=\"/ˌseləˈbreɪtəri/\" data-context=\"Thể hiện sự vui mừng\">celebratory</span> or critical, even if they might have made his analysis of the multiple <span class=\"vocab-word\" data-en=\"Tragedies\" data-vi=\"Bi kịch\" data-pron=\"/ˈtrædʒədiz/\" data-context=\"Sự kiện đau buồn\">tragedies</span> involving sugar all the more powerful. <span id=\"loc_p3_q30\" class=\"highlight-target\">He shows that we could always have done without sugar and that today we have many alternative sources of sweetness.</span> Yet many of the poorest people in the world still depend on it to make a living.</p>",
+            "questions": [
+                {
+                    "id": "p3_q27_30_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 27–30</h3><p class=\"text-gray-700\">Choose the correct letter, <strong>A, B, C or D</strong>.</p></div>"
+                },
+                {
+                    "id": "p3_q27",
+                    "displayType": "radio",
+                    "text": "What does the reviewer suggest about the cultivation and trading of sugar in the first paragraph?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. Sugar has played a major role in international relations.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. Beet sugar has been made more internationally competitive.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 1: beet sugar has been massively subsidised and sold at artificially low prices on world markets, making it more competitive against cane sugar."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Cane sugar is thought to be of superior quality to beet sugar.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. New locations for cultivating sugar have increased production.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q28",
+                    "displayType": "radio",
+                    "text": "In the second paragraph, when discussing the sugar market in Britain, the reviewer stresses",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. how the sources used changed over time.",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 2 traces Britain’s sugar sources over time: colonial cane, then cane from slave-using countries, then continental beet, and finally a national beet industry."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. how developments in agriculture affected trade.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. the increased demand for sugar over the years.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. the growing support for ethical methods of cultivation.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q29",
+                    "displayType": "radio",
+                    "text": "What is the reviewer doing in the third paragraph?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. describing an efficient approach to sugar cultivation",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. explaining why the use of sugar plantations declined",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. addressing a misconception about the growing of sugar cane",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 3: “Contrary to popular belief, cane sugar production was never just restricted to large, dedicated plantations” – the reviewer corrects a common misconception."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. evaluating different approaches to the cultivation of sugar cane",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q30",
+                    "displayType": "radio",
+                    "text": "In the final paragraph, what does the reviewer suggest is the overall message of Bosma’s book?",
+                    "options": [
+                        {
+                            "id": "a",
+                            "text": "A. Sugar is a harmful and unnecessary product.",
+                            "isCorrect": true,
+                            "explanation": "Final paragraph: Bosma “shows that we could always have done without sugar and that today we have many alternative sources of sweetness”, after earlier paragraphs on the harm sugar does."
+                        },
+                        {
+                            "id": "b",
+                            "text": "B. Economic pressure is needed to control sugar production.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "c",
+                            "text": "C. Conditions for workers in sugar production should be improved.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "d",
+                            "text": "D. Intensive marketing of sugar has had disastrous consequences.",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q31_36_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 31–36</h3><p class=\"text-gray-700\">Complete the summary <strong>“Sugar cultivation and production”</strong> using the list of words, <strong>A–I</strong>, below. Drag and drop the correct word into each box.</p></div>"
+                },
+                {
+                    "id": "p3_q31_36",
+                    "displayType": "drag_drop",
+                    "poolLabel": "List of Words",
+                    "isReusable": false,
+                    "pool": [
+                        {
+                            "id": "A",
+                            "text": "A. national governments"
+                        },
+                        {
+                            "id": "B",
+                            "text": "B. agricultural developments"
+                        },
+                        {
+                            "id": "C",
+                            "text": "C. less wealthy nations"
+                        },
+                        {
+                            "id": "D",
+                            "text": "D. untrained workers"
+                        },
+                        {
+                            "id": "E",
+                            "text": "E. small-scale cultivation"
+                        },
+                        {
+                            "id": "F",
+                            "text": "F. outdated methods"
+                        },
+                        {
+                            "id": "G",
+                            "text": "G. financial controls"
+                        },
+                        {
+                            "id": "H",
+                            "text": "H. migrant workers"
+                        },
+                        {
+                            "id": "I",
+                            "text": "I. powerful individuals and businesses"
+                        }
+                    ],
+                    "questions": [
+                        {
+                            "id": "p3_q31",
+                            "text": "31. The book The World of Sugar points out the similarities in the way that sugar was cultivated around the world. In the big industries in both Germany and the US, sugar farming depended on ________.",
+                            "correct": "H",
+                            "explanation": "Paragraph 4: imported labour was used for large-scale production – Polish workers in Germany, Mexicans and Sicilians in the US – i.e. migrant workers."
+                        },
+                        {
+                            "id": "p3_q32",
+                            "text": "32. However, in other parts of the world such as South Asia and Latin America, ________ continued.",
+                            "correct": "E",
+                            "explanation": "Paragraph 4: the continuity of “traditional methods on small farms” dominated in South Asia and Latin America – small-scale cultivation."
+                        },
+                        {
+                            "id": "p3_q33",
+                            "text": "33. Sugar production has also involved ________ who were eager to protect their markets.",
+                            "correct": "I",
+                            "explanation": "Paragraph 5: “capitalists and sugar dynasties, as well as corporations” – powerful individuals and businesses."
+                        },
+                        {
+                            "id": "p3_q34",
+                            "text": "34. In countries such as Cuba the sugar industry therefore had a major influence on ________.",
+                            "correct": "A",
+                            "explanation": "Paragraph 5: “Great firms and great interests have had profound influence on the policies of states” – national governments."
+                        },
+                        {
+                            "id": "p3_q35",
+                            "text": "35. To support the interests of sugar producers, ________ were established.",
+                            "correct": "G",
+                            "explanation": "Paragraph 5: producers’ interests “were consequently protected by trade barriers and subsidies” – financial controls."
+                        },
+                        {
+                            "id": "p3_q36",
+                            "text": "36. As a result of this, ________ were penalised.",
+                            "correct": "C",
+                            "explanation": "Paragraph 5: “it was inevitably the poor countries which came off worse” – less wealthy nations."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q37_40_instr",
+                    "displayType": "instruction",
+                    "instructionBox": "<div class=\"mb-6 mt-12 pt-10 border-t border-gray-200\"><h3 class=\"font-bold text-lg text-gray-900 mb-2\">Questions 37–40</h3><p class=\"text-gray-700\">Do the following statements agree with the views of the writer in Reading Passage 3?</p><div class=\"mt-4 space-y-2 text-sm text-gray-600 bg-gray-50 p-4 rounded-xl border border-gray-200\"><p><strong class=\"text-gray-900\">YES</strong> - if the statement agrees with the views of the writer</p><p><strong class=\"text-gray-900\">NO</strong> - if the statement contradicts the views of the writer</p><p><strong class=\"text-gray-900\">NOT GIVEN</strong> - if it is impossible to say what the writer thinks about this</p></div></div>"
+                },
+                {
+                    "id": "p3_q37",
+                    "displayType": "radio",
+                    "text": "Sugar has now become available in large quantities due to a range of agricultural developments.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7: new techniques, varieties, fertilisers and irrigation systems have turned sugar into a ubiquitous chemical, with a massive increase in consumption."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q38",
+                    "displayType": "radio",
+                    "text": "Advertisers initially marketed sugar as a luxury product.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7 says sugar was once regarded as a luxury and later promoted as a source of energy, but it never mentions advertisers or how it was first marketed."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q39",
+                    "displayType": "radio",
+                    "text": "The invention of high-fructose corn syrup was a positive development.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7 calls it a “worrying new development” and says it is regarded as a leading cause of obesity."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                },
+                {
+                    "id": "p3_q40",
+                    "displayType": "radio",
+                    "text": "High-fructose corn syrup is an ingredient in many processed foods.",
+                    "options": [
+                        {
+                            "id": "yes",
+                            "text": "YES",
+                            "isCorrect": true,
+                            "explanation": "Paragraph 7: it has been adopted in making “soft drinks and a large number of processed foods”."
+                        },
+                        {
+                            "id": "no",
+                            "text": "NO",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        },
+                        {
+                            "id": "not_given",
+                            "text": "NOT GIVEN",
+                            "isCorrect": false,
+                            "explanation": "Incorrect."
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+};
+
+        function isBlankCorrect(ans, correct) {
+            const a = (ans || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            return a !== '' && String(correct).split('|').some(c => c.trim().toLowerCase() === a);
+        }
+
+        // --- 2. ENGINE ARCHITECTURE & STATE ---
+        let state = {
+            mode: 'START',
+            currentPart: 0,
+            timeRemaining: TEST_DATA.totalDurationSeconds,
+            timerInterval: null,
+            answers: {}, 
+            questionsList: [], 
+            activeDragItem: null,
+            cachedPanes: {},
+            activeHighlightMark: null
+        };
+
+        const DOM = {
+            views: { start: document.getElementById('view-start'), main: document.getElementById('view-main') },
+            header: { actions: document.getElementById('test-header-actions'), timer: document.getElementById('timer-display'), btnSubmit: document.getElementById('btn-submit-header') },
+            result: { banner: document.getElementById('result-banner'), score: document.getElementById('score-display'), time: document.getElementById('time-taken-display') },
+            navigator: { tabs: document.getElementById('part-tabs'), grid: document.getElementById('navigator-grid'), legend: document.getElementById('navigator-legend') },
+            panes: { title: document.getElementById('passage-title'), pContainer: document.getElementById('passage-content-container'), qContainer: document.getElementById('questions-content-container'), floatingSubmit: document.getElementById('floating-submit-container'), btnSubmitBottom: document.getElementById('btn-submit-bottom') },
+            tooltip: { container: document.getElementById('vocab-tooltip'), word: document.getElementById('tt-word'), pron: document.getElementById('tt-pron'), vi: document.getElementById('tt-vi'), context: document.getElementById('tt-context'), btnClose: document.getElementById('btn-close-tooltip') },
+            modal: { container: document.getElementById('submit-modal'), message: document.getElementById('modal-message'), btnCancel: document.getElementById('btn-cancel-submit'), btnConfirm: document.getElementById('btn-confirm-submit') },
+            highlightTb: document.getElementById('highlight-toolbar')
+        };
+
+        function init() {
+            let absNum = 1;
+            TEST_DATA.parts.forEach((part, pIdx) => {
+                part.questions.forEach(q => {
+                    if (q.displayType === 'drag_drop') {
+                        q.questions.forEach(subQ => state.questionsList.push({ partIndex: pIdx, qId: subQ.id, absNum: absNum++, displayType: 'drag_drop', isCorrect: subQ.correct, parentId: q.id }));
+                    } else if (q.displayType === 'inline_blanks') {
+                        q.blanks.forEach(b => state.questionsList.push({ partIndex: pIdx, qId: b.id, absNum: absNum++, displayType: 'inline_blank', isCorrect: b.correct, parentId: q.id }));
+                    } else if (q.displayType !== 'instruction') {
+                        state.questionsList.push({ partIndex: pIdx, qId: q.id, absNum: absNum++, displayType: q.displayType, isCorrect: q.options?.find(o => o.isCorrect)?.id });
+                    }
+                });
+            });
+
+            document.getElementById('btn-start').addEventListener('click', startTest);
+            DOM.header.btnSubmit.addEventListener('click', showSubmitModal);
+            DOM.panes.btnSubmitBottom.addEventListener('click', showSubmitModal);
+            DOM.modal.btnCancel.addEventListener('click', () => DOM.modal.container.classList.add('hidden'));
+            DOM.modal.btnConfirm.addEventListener('click', finishTest);
+            DOM.tooltip.btnClose.addEventListener('click', hideTooltip);
+
+            document.addEventListener('mousedown', (e) => {
+                if (!DOM.tooltip.container.contains(e.target) && !e.target.classList.contains('vocab-word')) hideTooltip();
+                
+                if (state.mode === 'TEST' && state.activeDragItem && !e.target.closest('.pool-item') && !e.target.closest('.drop-zone')) {
+                    state.activeDragItem = null;
+                    document.querySelectorAll('.pool-item-active').forEach(el => el.classList.remove('pool-item-active', 'ring-2', 'ring-pink-500'));
+                }
+            });
+
+            initHighlightEngine();
+        }
+
+        function initHighlightEngine() {
+            document.querySelectorAll('.hl-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const color = btn.dataset.color;
+                    
+                    if (state.activeHighlightMark) {
+                        if (color === 'clear') {
+                            const parent = state.activeHighlightMark.parentNode;
+                            while (state.activeHighlightMark.firstChild) {
+                                parent.insertBefore(state.activeHighlightMark.firstChild, state.activeHighlightMark);
+                            }
+                            parent.removeChild(state.activeHighlightMark);
+                        } else {
+                            state.activeHighlightMark.className = `user-hl user-hl-${color}`;
+                        }
+                        hideToolbar();
+                    } else {
+                        applyHighlightToSelection(color);
+                    }
+                });
+            });
+
+            document.addEventListener('mouseup', (e) => {
+                if (e.target.closest('#highlight-toolbar')) return; 
+                
+                if (e.target.classList.contains('user-hl')) {
+                    state.activeHighlightMark = e.target;
+                    positionToolbar(e.target.getBoundingClientRect());
+                    return;
+                }
+
+                const sel = window.getSelection();
+                if (!sel.isCollapsed && sel.rangeCount > 0) {
+                    const range = sel.getRangeAt(0);
+                    let valid = false;
+                    let node = range.commonAncestorContainer;
+                    if (node.nodeType === 3) node = node.parentNode;
+                    
+                    if (node && node.closest('.highlightable-area')) valid = true;
+                    
+                    if (valid) {
+                        state.activeHighlightMark = null; 
+                        positionToolbar(range.getBoundingClientRect());
+                    } else {
+                        hideToolbar();
+                    }
+                } else {
+                    hideToolbar();
+                }
+            });
+
+            document.getElementById('pane-passage').addEventListener('scroll', hideToolbar);
+            document.getElementById('pane-questions').addEventListener('scroll', hideToolbar);
+        }
+
+        function positionToolbar(rect) {
+            const tb = DOM.highlightTb;
+            tb.style.top = `${rect.top - 10}px`;
+            tb.style.left = `${rect.left + (rect.width / 2)}px`;
+            tb.classList.remove('hidden');
+        }
+
+        function hideToolbar() {
+            DOM.highlightTb.classList.add('hidden');
+            state.activeHighlightMark = null;
+        }
+
+        function applyHighlightToSelection(color) {
+            if (color === 'clear') {
+                window.getSelection().removeAllRanges();
+                hideToolbar();
+                return;
+            }
+            const sel = window.getSelection();
+            if (sel.isCollapsed) return;
+            const range = sel.getRangeAt(0);
+            
+            const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT, {
+                acceptNode: function(node) {
+                    return range.intersectsNode(node) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+                }
+            }, false);
+
+            const nodesToWrap = [];
+            let currentNode = walker.currentNode;
+            while (currentNode) {
+                if (currentNode.nodeType === Node.TEXT_NODE && currentNode.nodeValue.trim().length > 0) nodesToWrap.push(currentNode);
+                currentNode = walker.nextNode();
+            }
+
+            if(nodesToWrap.length > 0) {
+                 try {
+                     const mark = document.createElement('mark');
+                     mark.className = `user-hl user-hl-${color}`;
+                     range.surroundContents(mark);
+                 } catch (e) {
+                     try {
+                        const mark = document.createElement('mark');
+                        mark.className = `user-hl user-hl-${color}`;
+                        mark.appendChild(range.extractContents());
+                        range.insertNode(mark);
+                     } catch(err) {
+                         console.warn("Could not highlight complex selection");
+                     }
+                 }
+            }
+            sel.removeAllRanges();
+            hideToolbar();
+        }
+
+        function startTest() {
+            state.mode = 'TEST';
+            DOM.views.start.classList.add('hidden');
+            DOM.views.main.classList.remove('hidden');
+            DOM.header.actions.classList.remove('hidden');
+            DOM.header.actions.classList.add('flex');
+            
+            renderTabs(); 
+            loadPart(0); 
+            updateNavigator();
+            state.timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function updateTimer() {
+            if (state.timeRemaining <= 0) { finishTest(); return; }
+            state.timeRemaining--;
+            DOM.header.timer.textContent = formatTime(state.timeRemaining);
+            if (state.timeRemaining < 300) DOM.header.timer.classList.add('text-red-500');
+        }
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function renderTabs() {
+            DOM.navigator.tabs.innerHTML = '';
+            TEST_DATA.parts.forEach((p, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `px-6 py-3 font-bold text-xs uppercase tracking-widest rounded-t-xl transition-all border border-b-0 ${idx === state.currentPart ? 'bg-white text-purple-600 border-gray-200 z-10 -mb-[1px]' : 'bg-gray-100 text-gray-400 border-transparent hover:bg-gray-200'}`;
+                btn.textContent = `Part ${idx + 1}`;
+                btn.onclick = () => loadPart(idx);
+                DOM.navigator.tabs.appendChild(btn);
+            });
+        }
+
+        function handleVocabClick(e) {
+            if(state.mode !== 'RESULT') return;
+            const d = e.currentTarget.dataset;
+            DOM.tooltip.word.textContent = d.en; 
+            DOM.tooltip.pron.textContent = d.pron; 
+            DOM.tooltip.vi.textContent = d.vi; 
+            DOM.tooltip.context.textContent = d.context;
+            const r = e.currentTarget.getBoundingClientRect();
+            DOM.tooltip.container.style.top = `${r.bottom + 10}px`; 
+            DOM.tooltip.container.style.left = `${Math.min(r.left, window.innerWidth - 320)}px`;
+            DOM.tooltip.container.classList.add('visible');
+        }
+
+        function loadPart(idx) {
+            state.currentPart = idx;
+            renderTabs();
+            
+            const data = TEST_DATA.parts[idx];
+            DOM.panes.title.textContent = data.title;
+
+            if (!state.cachedPanes[idx]) {
+                state.cachedPanes[idx] = buildPartDOM(idx);
+                DOM.panes.pContainer.appendChild(state.cachedPanes[idx].passage);
+                DOM.panes.qContainer.appendChild(state.cachedPanes[idx].questions);
+            }
+
+            Array.from(DOM.panes.pContainer.children).forEach(el => el.style.display = 'none');
+            Array.from(DOM.panes.qContainer.children).forEach(el => el.style.display = 'none');
+            
+            state.cachedPanes[idx].passage.style.display = 'block';
+            state.cachedPanes[idx].questions.style.display = 'block';
+
+            document.getElementById('pane-passage').scrollTop = 0;
+            document.getElementById('pane-questions').scrollTop = 0;
+            
+            updateNavigator();
+        }
+
+        function buildPartDOM(idx) {
+            const data = TEST_DATA.parts[idx];
+            
+            const passageWrapper = document.createElement('div');
+            passageWrapper.className = 'highlightable-area';
+            passageWrapper.innerHTML = data.passage;
+            passageWrapper.querySelectorAll('.vocab-word').forEach(word => {
+                word.addEventListener('click', handleVocabClick);
+            });
+
+            const questionsWrapper = document.createElement('div');
+            questionsWrapper.className = 'highlightable-area';
+
+            data.questions.forEach((q, qIdx) => {
+                const qDiv = document.createElement('div');
+                qDiv.id = `container_${q.id}`;
+                qDiv.className = q.displayType === 'instruction' ? '' : 'bg-white p-6 md:p-8 rounded-3xl border border-gray-200 shadow-sm transition-all mb-8';
+
+                if (q.instructionBox) {
+                    const instr = document.createElement('div');
+                    instr.innerHTML = q.instructionBox;
+                    qDiv.appendChild(instr);
+                }
+
+                // -> Drag and Drop Builder
+                if (q.displayType === 'drag_drop') {
+                    const wrapper = document.createElement('div');
+                    const pool = document.createElement('div');
+                    pool.className = 'bg-gray-50 border border-gray-300 p-5 rounded-xl shadow-sm mb-6';
+                    pool.innerHTML = `<h4 class="font-bold text-center mb-4 text-gray-800 uppercase tracking-wide text-[10px]">${q.poolLabel}</h4>`;
+                    const poolGrid = document.createElement('div');
+                    poolGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2';
+                    pool.appendChild(poolGrid);
+                    wrapper.appendChild(pool);
+
+                    // Local Pool Refresher
+                    const refreshPool = () => {
+                        const used = q.isReusable ? [] : q.questions.map(sq => state.answers[sq.id]).filter(Boolean);
+                        poolGrid.innerHTML = '';
+                        q.pool.forEach(item => {
+                            const isUsed = !q.isReusable && used.includes(item.id);
+                            const itemDiv = document.createElement('div');
+                            itemDiv.className = `pool-item p-3 bg-white border border-gray-200 rounded-xl transition-all text-xs font-medium shadow-sm ${isUsed ? 'opacity-30 cursor-not-allowed' : 'cursor-pointer hover:border-pink-300 hover:bg-pink-50'}`;
+                            itemDiv.textContent = item.text;
+                            
+                            if (state.mode === 'TEST' && !isUsed) {
+                                itemDiv.setAttribute('draggable', 'true');
+                                itemDiv.ondragstart = (e) => {
+                                    e.dataTransfer.setData('text/plain', item.id);
+                                    state.activeDragItem = item.id;
+                                };
+                                itemDiv.onclick = () => {
+                                    document.querySelectorAll('.pool-item-active').forEach(el => el.classList.remove('pool-item-active', 'ring-2', 'ring-pink-500'));
+                                    state.activeDragItem = item.id;
+                                    itemDiv.classList.add('pool-item-active', 'ring-2', 'ring-pink-500');
+                                };
+                            }
+                            poolGrid.appendChild(itemDiv);
+                        });
+                    };
+                    refreshPool();
+                    
+                    const qList = document.createElement('div');
+                    qList.className = 'space-y-4';
+                    q.questions.forEach(subQ => {
+                        const row = document.createElement('div');
+                        row.className = 'flex flex-col gap-4 p-4 border border-gray-100 rounded-2xl bg-gray-50/50';
+                        const label = document.createElement('span');
+                        label.className = 'text-sm font-semibold text-gray-700';
+                        label.textContent = subQ.text;
+                        
+                        const drop = document.createElement('div');
+                        drop.id = `drop_${subQ.id}`; 
+                        
+                        // Local Drop Refresher
+                        const refreshDrop = () => {
+                            const currentAnsId = state.answers[subQ.id];
+                            const currentAns = q.pool.find(p => p.id === currentAnsId);
+                            
+                            drop.className = `drop-zone w-full min-h-[44px] border-2 rounded-xl flex items-center justify-center text-xs transition-all ${state.mode === 'TEST' ? 'cursor-pointer hover:bg-white hover:border-pink-200' : ''}`;
+                            
+                            if (currentAns) {
+                                drop.classList.remove('border-dashed');
+                                drop.classList.add('border-solid', 'bg-white', 'font-bold', 'text-pink-600', 'border-pink-200');
+                                drop.textContent = (currentAns.id.length < 3 || /^[ivx]+$/i.test(currentAns.id)) ? currentAns.id : currentAns.text;
+                                if (state.mode === 'TEST') {
+                                    drop.onclick = (e) => { 
+                                        e.stopPropagation(); 
+                                        delete state.answers[subQ.id]; 
+                                        refreshDrop(); 
+                                        refreshPool(); 
+                                        updateNavigator(); 
+                                    };
+                                }
+                            } else {
+                                drop.classList.add('border-dashed', 'border-gray-300');
+                                drop.innerHTML = `<span class="text-gray-400">Select or drop answer</span>`;
+                                if (state.mode === 'TEST') {
+                                    drop.onclick = () => { 
+                                        if (state.activeDragItem) { 
+                                            state.answers[subQ.id] = state.activeDragItem; 
+                                            state.activeDragItem = null; 
+                                            refreshDrop(); 
+                                            refreshPool(); 
+                                            updateNavigator(); 
+                                        } 
+                                    };
+                                }
+                            }
+
+                            if (state.mode === 'TEST') {
+                                drop.ondragover = (e) => {
+                                    e.preventDefault();
+                                    drop.classList.add('bg-pink-50', 'border-pink-400');
+                                };
+                                drop.ondragleave = (e) => {
+                                    drop.classList.remove('bg-pink-50', 'border-pink-400');
+                                };
+                                drop.ondrop = (e) => {
+                                    e.preventDefault();
+                                    drop.classList.remove('bg-pink-50', 'border-pink-400');
+                                    const draggedId = e.dataTransfer.getData('text/plain') || state.activeDragItem;
+                                    if (draggedId && q.pool.find(p => p.id === draggedId)) {
+                                        state.answers[subQ.id] = draggedId;
+                                        state.activeDragItem = null;
+                                        refreshDrop();
+                                        refreshPool();
+                                        updateNavigator();
+                                    }
+                                };
+                            }
+                        };
+                        
+                        refreshDrop();
+
+                        // Explanation container
+                        const exp = document.createElement('div');
+                        exp.id = `exp_${subQ.id}`;
+                        exp.className = 'mt-2 p-3 bg-white rounded-lg border border-gray-100 result-element';
+                        
+                        const correctItem = q.pool.find(p => p.id === subQ.correct);
+                        exp.innerHTML = `
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">Correct Answer: ${subQ.correct} ${correctItem.text.length > 2 ? '' : ''}</div>
+                            <div class="text-xs text-gray-600 leading-relaxed">${subQ.explanation}</div>
+                            <div class="mt-2 text-right">
+                                <button onclick="locateInPassage('loc_${subQ.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">
+                                    Locate in Passage
+                                </button>
+                            </div>
+                        `;
+                        
+                        row.appendChild(label); 
+                        row.appendChild(drop);
+                        row.appendChild(exp);
+                        qList.appendChild(row);
+                    });
+                    wrapper.appendChild(qList); 
+                    qDiv.appendChild(wrapper);
+                } 
+                // -> Render Inline Blanks
+                else if (q.displayType === 'inline_blanks') {
+                    const wrap = document.createElement('div');
+                    wrap.innerHTML = q.html;
+                    
+                    wrap.querySelectorAll('input').forEach(input => {
+                        const qid = input.dataset.qid;
+                        input.value = state.answers[qid] || '';
+                        input.addEventListener('input', (e) => {
+                            if(state.mode === 'TEST') {
+                                state.answers[qid] = e.target.value;
+                                updateNavigator();
+                            }
+                        });
+                    });
+                    qDiv.appendChild(wrap);
+
+                    const expContainer = document.createElement('div');
+                    expContainer.className = 'mt-8 space-y-3 result-element';
+                    q.blanks.forEach(b => {
+                        const exp = document.createElement('div');
+                        exp.className = 'p-4 bg-gray-50 rounded-xl border border-gray-200';
+                        const absNum = state.questionsList.find(x => x.qId === b.id)?.absNum || '';
+                        exp.innerHTML = `
+                            <div class="text-[10px] uppercase font-bold text-gray-400 mb-1">Question ${absNum} | Correct Answer: ${b.correct.split('|').join(' / ')}</div>
+                            <div class="text-xs text-gray-600 leading-relaxed">${b.explanation}</div>
+                            <div class="mt-3 text-right">
+                                <button onclick="locateInPassage('loc_${b.parentId || b.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">Locate in Passage</button>
+                            </div>
+                        `;
+                        expContainer.appendChild(exp);
+                    });
+                    qDiv.appendChild(expContainer);
+                } 
+                // -> Render Radios
+                else if (q.displayType === 'radio') {
+                    const header = document.createElement('h3');
+                    header.className = 'font-bold text-gray-800 mb-6 text-sm leading-snug flex items-start gap-3';
+                    const qMeta = state.questionsList.find(x => x.qId === q.id);
+                    const qNum = qMeta ? qMeta.absNum : (qIdx + 1);
+                    // Wrapped text in a span to prevent flexbox from splitting marked highlight sentences
+                    header.innerHTML = `<span class="flex-none inline-flex items-center justify-center w-6 h-6 rounded-full bg-gray-200 text-gray-600 text-[10px] font-bold">${qNum}</span> <span>${q.text}</span>`;
+                    qDiv.appendChild(header);
+
+                    const optsContainer = document.createElement('div');
+                    
+                    q.options.forEach(opt => {
+                        const label = document.createElement('label');
+                        label.className = 'radio-label flex items-start p-4 mb-3 border-2 rounded-2xl cursor-pointer transition-all hover:bg-gray-50 border-gray-100 test-element-interactive';
+                        label.dataset.optId = opt.id;
+                        
+                        label.innerHTML = `
+                            <input type="radio" name="${q.id}" value="${opt.id}" class="mt-1 h-4 w-4 text-pink-500 focus:ring-0 test-input pointer-events-none">
+                            <div class="ml-4 flex-1">
+                                <span class="text-sm font-medium text-gray-700 opt-text">${opt.text}</span>
+                                <div class="result-element mt-3 text-xs leading-relaxed text-gray-500 bg-white/50 p-3 rounded-lg border border-gray-100">
+                                    <span class="font-bold text-gray-400 uppercase text-[9px] block mb-1">Explanation</span>
+                                    ${opt.explanation}
+                                    <div class="mt-2 text-right">
+                                        <button onclick="locateInPassage('loc_${q.id}')" class="inline-flex items-center gap-1.5 text-xs font-bold text-pink-600 hover:text-pink-800 bg-pink-50 hover:bg-pink-100 px-3 py-1.5 rounded-lg border border-pink-200 transition-colors shadow-sm relative z-10">Locate in Passage</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+
+                        label.addEventListener('click', (e) => {
+                            if (state.mode !== 'TEST') return;
+                            if (e.target.tagName.toLowerCase() === 'button') return; 
+                            
+                            state.answers[q.id] = opt.id;
+                            updateNavigator();
+                            
+                            optsContainer.querySelectorAll('.radio-label').forEach(l => {
+                                const input = l.querySelector('input');
+                                if (l.dataset.optId === opt.id) {
+                                    l.classList.remove('border-gray-100');
+                                    l.classList.add('border-pink-500', 'bg-pink-50');
+                                    input.checked = true;
+                                } else {
+                                    l.classList.remove('border-pink-500', 'bg-pink-50');
+                                    l.classList.add('border-gray-100');
+                                    input.checked = false;
+                                }
+                            });
+                        });
+                        optsContainer.appendChild(label);
+                    });
+                    qDiv.appendChild(optsContainer);
+                }
+
+                questionsWrapper.appendChild(qDiv);
+            });
+
+            if (state.mode === 'RESULT') {
+                applyResultStylesToCachedNode(idx, { passage: passageWrapper, questions: questionsWrapper });
+            }
+
+            return { passage: passageWrapper, questions: questionsWrapper };
+        }
+
+        function showSubmitModal() {
+            const answered = state.questionsList.filter(q => {
+                const ans = state.answers[q.qId];
+                return ans && ans.toString().trim() !== '';
+            }).length;
+            DOM.modal.message.innerHTML = `You have answered <strong>${answered}</strong> out of <strong>${state.questionsList.length}</strong> questions.<br><br>Ready to submit?`;
+            DOM.modal.container.classList.remove('hidden');
+        }
+
+        function finishTest() {
+            state.mode = 'RESULT';
+            clearInterval(state.timerInterval);
+            DOM.modal.container.classList.add('hidden');
+            DOM.header.actions.classList.add('hidden');
+            DOM.result.banner.classList.remove('hidden');
+            DOM.result.banner.classList.add('flex');
+            
+            document.body.classList.add('is-result-mode');
+
+            let score = 0;
+            state.questionsList.forEach(q => {
+                const ans = state.answers[q.qId];
+                if (q.displayType === 'inline_blank') {
+                    if (isBlankCorrect(ans, q.isCorrect)) score++;
+                } else {
+                    if (ans === q.isCorrect) score++;
+                }
+            });
+
+            const totalQuestions = state.questionsList.length || 40;
+            DOM.result.score.textContent = `${score}/${totalQuestions}`;
+            DOM.result.time.textContent = formatTime(TEST_DATA.totalDurationSeconds - state.timeRemaining);
+            
+            Object.keys(state.cachedPanes).forEach(partIdxStr => {
+                applyResultStylesToCachedNode(parseInt(partIdxStr), state.cachedPanes[partIdxStr]);
+            });
+
+            updateNavigator();
+            loadPart(state.currentPart);
+        }
+
+        function applyResultStylesToCachedNode(idx, cachedNodes) {
+            const data = TEST_DATA.parts[idx];
+            
+            cachedNodes.passage.querySelectorAll('.vocab-word').forEach(w => w.classList.add('mode-result'));
+
+            data.questions.forEach(q => {
+                const qContainer = cachedNodes.questions.querySelector(`#container_${q.id}`);
+                if (!qContainer) return;
+
+                if (q.displayType === 'inline_blanks') {
+                    qContainer.querySelectorAll('input').forEach(input => {
+                        input.disabled = true;
+                        const qid = input.dataset.qid;
+                        const info = q.blanks.find(b => b.id === qid);
+                        
+                        if (isBlankCorrect(input.value, info.correct)) {
+                            input.classList.add('border-green-500', 'bg-green-50', 'text-green-700');
+                        } else {
+                            input.classList.add('border-red-500', 'bg-red-50', 'text-red-700', 'line-through');
+                            if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('correction-badge')) {
+                                const corr = document.createElement('span');
+                                corr.className = 'correction-badge text-green-600 font-bold ml-1 text-sm bg-green-50 px-2 py-1 rounded border border-green-200';
+                                corr.textContent = info.correct.split('|').join(' / ');
+                                input.after(corr);
+                            }
+                        }
+                    });
+                } else if (q.displayType === 'radio') {
+                    qContainer.querySelectorAll('.radio-label').forEach(label => {
+                        const optId = label.dataset.optId;
+                        const input = label.querySelector('input');
+                        input.disabled = true;
+                        label.classList.remove('cursor-pointer', 'hover:bg-gray-50');
+                        
+                        const isSelected = state.answers[q.id] === optId;
+                        const optData = q.options.find(o => o.id === optId);
+                        const isCorrect = optData.isCorrect;
+
+                        const expBlock = label.querySelector('.result-element');
+                        if (expBlock) {
+                            if (!isCorrect && !isSelected) expBlock.style.display = 'none';
+                        }
+
+                        if (isCorrect) {
+                            label.classList.remove('border-gray-100', 'border-pink-500', 'bg-pink-50');
+                            label.classList.add('border-green-500', 'bg-green-50');
+                            label.querySelector('.opt-text').classList.add('text-green-800');
+                        } else if (isSelected) {
+                            label.classList.remove('border-gray-100', 'border-pink-500', 'bg-pink-50');
+                            label.classList.add('border-red-500', 'bg-red-50');
+                        } else {
+                            label.classList.add('opacity-60');
+                        }
+                    });
+                } else if (q.displayType === 'drag_drop') {
+                    qContainer.querySelectorAll('.pool-item').forEach(item => {
+                        item.removeAttribute('draggable');
+                        item.onclick = null;
+                        item.classList.remove('cursor-pointer', 'hover:border-pink-300', 'hover:bg-pink-50');
+                    });
+                    
+                    q.questions.forEach(subQ => {
+                        const drop = qContainer.querySelector(`#drop_${subQ.id}`);
+                        if(drop) {
+                            drop.onclick = null;
+                            drop.ondragover = null;
+                            drop.ondragleave = null;
+                            drop.ondrop = null;
+                            
+                            drop.classList.remove('text-pink-600', 'border-pink-200', 'cursor-pointer', 'hover:bg-white');
+                            const currentAnsId = state.answers[subQ.id];
+                            const isCorrect = currentAnsId === subQ.correct;
+                            
+                            if (isCorrect) {
+                                drop.classList.add('border-green-500', 'text-green-600', 'bg-green-50', 'border-solid');
+                                drop.classList.remove('border-dashed', 'border-gray-300');
+                            } else {
+                                drop.classList.add('border-red-500', 'text-red-600', 'bg-red-50', 'border-solid');
+                                drop.classList.remove('border-dashed', 'border-gray-300');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        function updateNavigator() {
+            DOM.navigator.grid.innerHTML = '';
+            
+            if(state.questionsList.length === 0) {
+                DOM.panes.floatingSubmit.classList.add('hidden');
+                return;
+            }
+
+            state.questionsList.forEach(q => {
+                const ans = state.answers[q.qId];
+                let bg = '';
+                
+                if (state.mode === 'TEST') {
+                    const isAnswered = ans && ans.toString().trim() !== '';
+                    bg = isAnswered ? 'bg-pink-500 text-white border-pink-500 shadow-sm' : 'bg-white text-gray-400 border-gray-200 hover:border-pink-300';
+                } else {
+                    const corr = (q.displayType === 'inline_blank') ? isBlankCorrect(ans, q.isCorrect) : (ans === q.isCorrect);
+                    bg = corr ? 'bg-green-500 text-white border-green-500' : ans ? 'bg-red-500 text-white border-red-500' : 'bg-gray-100 text-gray-400 border-gray-200';
+                }
+                
+                const btn = document.createElement('button');
+                btn.className = `w-8 h-8 rounded-md font-bold text-xs flex items-center justify-center border transition-colors flex-shrink-0 ${bg}`;
+                btn.textContent = q.absNum;
+                btn.onclick = () => { 
+                    if (state.currentPart !== q.partIndex) loadPart(q.partIndex); 
+                    setTimeout(() => {
+                        const targetId = 'container_' + (q.parentId || q.qId);
+                        const targetEl = DOM.panes.qContainer.querySelector(`#${targetId}`);
+                        if(targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }, 100); 
+                };
+                DOM.navigator.grid.appendChild(btn);
+            });
+
+            if(state.mode === 'TEST') DOM.panes.floatingSubmit.classList.remove('hidden');
+            else DOM.panes.floatingSubmit.classList.add('hidden');
+        }
+
+        function hideTooltip() { DOM.tooltip.container.classList.remove('visible'); }
+
+        window.locateInPassage = function(targetId) {
+            document.querySelectorAll('.highlight-active').forEach(el => el.classList.remove('highlight-active'));
+            
+            
+            const targetIds = [targetId].concat(
+                Array.from(DOM.panes.pContainer.querySelectorAll(`[id^="${targetId}_alt"]`)).map(el => el.id)
+            );
+            let found = false;
+
+            targetIds.forEach(id => {
+                const targetEl = DOM.panes.pContainer.querySelector(`#${id}`);
+                if (targetEl) {
+                    if (!found) {
+                        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        found = true;
+                    }
+                    targetEl.classList.add('highlight-active');
+                    setTimeout(() => targetEl.classList.remove('highlight-active'), 3500);
+                }
+            });
+
+            if (!found) {
+                console.warn('Passage location target not found for:', targetId);
+                const pane = document.getElementById('pane-passage');
+                if (pane) pane.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>
