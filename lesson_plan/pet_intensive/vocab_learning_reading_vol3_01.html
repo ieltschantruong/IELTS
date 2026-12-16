@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PET Reading Mock Test Vol 03 Test 01 - Vocabulary Learning</title>
+    <style>
+        :root {
+            /* Theme: Pastel Lime & Lavender */
+            --primary: #6f8f2a; /* Lime 700 - Earthy Green */
+            --primary-light: #f3f8e8; /* Yellow 200 - Soft Gold */
+            --text-main: #1e293b;
+            --text-muted: #475569;
+            --bg-body: #fafdf4;
+            --card-bg: #ffffff;
+            --accent: #a58fd1; /* Yellow 600 - Deeper Gold */
+            --border: #dbe8bd; /* Lime 300 */
+            --badge-bg: #ece5f7; /* Lime 200 */
+            --badge-text: #5b4690; /* Lime 800 */
+            --success: #c9667a; /* Ocean Blue for translations */
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+
+        body { background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; padding-bottom: 2rem; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+        
+        .copyright-banner { background: linear-gradient(90deg,#c9e58f,#d9ccf1); color: white; text-align: center; padding: 0.6rem 1rem; font-weight: 700; font-size: 1.1rem; letter-spacing: 0.05em; width: 100%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+
+        header { text-align: center; margin-bottom: 2rem; }
+        h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 0.5rem; }
+
+        /* Search Bar */
+        .search-container { display: flex; justify-content: center; margin-bottom: 1.5rem; }
+        .search-input { width: 100%; max-width: 500px; padding: 0.75rem 1.5rem; font-size: 1rem; border: 2px solid var(--border); border-radius: 25px; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+        .search-input:focus { border-color: var(--primary); box-shadow: 0 2px 10px rgba(111, 143, 42, 0.15); }
+
+        /* Topic Filter Controls */
+        .filter-controls { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .filter-btn { padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; background: var(--bg-body); color: var(--primary); border: 2px solid var(--border); border-radius: 20px; cursor: pointer; transition: all 0.2s ease; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .filter-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 5px rgba(111, 143, 42, 0.3); }
+        .filter-btn:hover:not(.active) { background: var(--primary-light); color: var(--accent); }
+
+        .level-badge { padding: 0.2rem 0.5rem; border-radius: 4px; font-weight: bold; font-size: 0.75rem; color: white; display: inline-block; vertical-align: middle; margin-left: 0.5rem; }
+        .badge-b2 { background-color: #10b981; } /* Emerald */
+        .badge-c1 { background-color: #f59e0b; } /* Amber */
+        .badge-c2 { background-color: #8b5cf6; } /* Violet */
+
+        /* View Toggles */
+        .view-controls { display: flex; justify-content: center; gap: 1rem; margin-bottom: 3rem; margin-top: 1rem; }
+        .view-btn { padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 600; background: var(--card-bg); color: var(--text-muted); border: 2px solid #cbd5e1; border-radius: 8px; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; gap: 0.5rem; }
+        .view-btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 4px 6px rgba(111, 143, 42, 0.2); }
+        .view-btn:hover:not(.active) { border-color: var(--primary); color: var(--primary); background: var(--primary-light); }
+
+        /* Grid View Styles */
+        #grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 1.5rem; }
+        .vocab-card { background-color: var(--card-bg); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; transition: transform 0.2s ease, box-shadow 0.2s ease; display: flex; flex-direction: column; }
+        .vocab-card:hover { transform: translateY(-5px); box-shadow: 0 10px 15px rgba(111, 143, 42, 0.15); border-color: var(--border); }
+        .vocab-card.hidden { display: none !important; }
+        .word-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem; border-bottom: 2px dashed var(--border); padding-bottom: 0.75rem; }
+        .word-main { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.5rem; }
+        .word { font-size: 1.4rem; font-weight: 800; color: var(--primary); text-transform: capitalize; letter-spacing: -0.01em; }
+        .word-form-main { font-size: 0.9rem; color: var(--text-muted); font-style: italic; font-weight: normal; }
+        .audio-btn { background: var(--bg-body); border: 1px solid var(--border); color: var(--primary); cursor: pointer; font-size: 1.1rem; padding: 0.3rem; border-radius: 50%; transition: all 0.2s; align-self: center; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; }
+        .audio-btn:hover { transform: scale(1.1); background-color: var(--primary); color: white; border-color: var(--primary); }
+        .meta-info { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.25rem; }
+        
+        .word-families { background-color: #fafdf4; border: 1px solid #e2e8f0; padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; color: #475569; margin-bottom: 1rem; border-left: 3px solid var(--border); }
+        .word-families strong { color: var(--accent); }
+
+        .topic-tag { font-size: 0.75rem; color: var(--badge-text); font-weight: bold; margin-bottom: 0.5rem; display: inline-block; background: var(--badge-bg); padding: 0.2rem 0.6rem; border-radius: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
+        
+        .definition { font-size: 1.05rem; margin-bottom: 0.25rem; }
+        .definition strong { color: var(--text-main); }
+        
+        /* Translation and Usage */
+        .translation { font-size: 0.95rem; color: var(--success); margin-bottom: 1rem; font-weight: 600; }
+
+        .example-box { background-color: var(--primary-light); padding: 1rem; border-left: 4px solid var(--accent); border-radius: 4px; font-size: 0.95rem; color: var(--text-main); margin-top: auto; }
+        .example-box span { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.25rem; font-weight: 800; }
+        .extra-example { background-color: #f1f5f9; border-left-color: var(--text-muted); margin-top: 0.5rem; }
+        .extra-example span { color: var(--text-muted); }
+
+        /* Flashcard View Styles */
+        #flashcard-view { display: none; flex-direction: column; align-items: center; width: 100%; }
+        .flashcard-scene { width: 100%; max-width: 650px; height: 550px; perspective: 1000px; cursor: pointer; margin-bottom: 2rem; }
+        .flashcard-inner { width: 100%; height: 100%; position: relative; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; }
+        .flashcard-scene.is-flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 16px; box-shadow: 0 10px 25px rgba(111, 143, 42, 0.08); border: 2px solid #e2e8f0; background: var(--card-bg); padding: 2rem 2.5rem; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow-y: auto; }
+        .flashcard-front { text-align: center; background: linear-gradient(135deg, #ffffff 0%, var(--primary-light) 100%); border-color: var(--primary-light); }
+        .flashcard-front .word-container { margin-bottom: 1rem; display: flex; align-items: baseline; justify-content: center; gap: 0.5rem; flex-wrap: wrap; }
+        .flashcard-front .word { font-size: 3rem; color: var(--primary); text-transform: capitalize; margin-bottom: 0;}
+        .flashcard-front .fc-word-form { font-size: 1.2rem; color: var(--text-muted); font-style: italic; font-weight: normal; }
+        .flashcard-front .meta-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+        .flashcard-front .audio-btn { font-size: 2rem; width: 60px; height: 60px; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 2px solid var(--border); }
+        .flashcard-back { transform: rotateY(180deg); background: #ffffff; align-items: flex-start; text-align: left; }
+        .flashcard-back h3 { color: var(--primary); font-size: 1.1rem; margin-bottom: 0.25rem; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 2px solid var(--primary-light); padding-bottom: 0.5rem; width: 100%; }
+        
+        .flashcard-back .definition { font-size: 1.2rem; margin-bottom: 0.5rem; line-height: 1.5; }
+        .flashcard-back .translation { font-size: 1.1rem; margin-bottom: 1.5rem; color: var(--success); font-weight: 600;}
+        .flashcard-back .example-box { width: 100%; font-size: 1rem; padding: 1rem 1.25rem; }
+        
+        .flashcard-hint { position: absolute; bottom: 1.5rem; font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.15em; opacity: 0.6; font-weight: bold; }
+
+        .flashcard-controls { display: flex; align-items: center; gap: 1.5rem; background: var(--card-bg); padding: 1rem 2rem; border-radius: 50px; box-shadow: 0 5px 15px rgba(111, 143, 42, 0.08); border: 1px solid var(--border); }
+        .fc-btn { background: var(--bg-body); border: 1px solid var(--border); color: var(--primary); font-size: 1rem; font-weight: 700; cursor: pointer; padding: 0.6rem 1.2rem; border-radius: 25px; transition: all 0.2s; display: flex; align-items: center; gap: 0.5rem; }
+        .fc-btn:hover:not(:disabled) { background: var(--primary); color: white; border-color: var(--primary); transform: translateY(-2px); box-shadow: 0 4px 8px rgba(111, 143, 42, 0.2); }
+        .fc-btn:disabled { opacity: 0.4; cursor: not-allowed; background: #f1f5f9; border-color: #e2e8f0; color: #94a3b8; }
+        .fc-counter { font-weight: 800; font-size: 1.2rem; color: var(--primary); min-width: 80px; text-align: center; }
+
+        @media (max-width: 768px) { 
+            h1 { font-size: 1.8rem; } 
+            #grid-view { grid-template-columns: 1fr; } 
+            .flashcard-scene { height: 620px; } 
+            .flashcard-front .word { font-size: 2rem; } 
+            .flashcard-back .definition { font-size: 1rem; }
+            .flashcard-face { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="copyright-banner">PET Mock Test Vol 03 Test 01 - Vocabulary Learning Tool</div>
+
+<div class="container">
+    <header>
+        <h1>Reading Vocabulary Bank</h1>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <input type="text" id="search-input" class="search-input" placeholder="Search for a word or meaning..." oninput="handleSearch()">
+    </div>
+
+    <!-- Topic Filter Controls -->
+    <div class="filter-controls" id="topic-filters">
+        <button class="filter-btn active" onclick="filterTopic(event, 'all')">All Passages</button>
+        <button class="filter-btn" onclick="filterTopic(event, 'The Davies Sisters')">Passage 1: The Davies Sisters</button>
+        <button class="filter-btn" onclick="filterTopic(event, 'Why We Need Silence')">Passage 2: Why We Need Silence</button>
+        <button class="filter-btn" onclick="filterTopic(event, 'The World of Sugar')">Passage 3: The World of Sugar</button>
+    </div>
+
+    <!-- Level Filter -->
+    <div class="filter-controls" id="level-filters">
+        <button class="filter-btn active" onclick="filterLevel(event, 'all')">All Levels</button>
+        <button class="filter-btn" onclick="filterLevel(event, 'B2')">B2 (Upper Int.)</button>
+        <button class="filter-btn" onclick="filterLevel(event, 'C1')">C1 (Advanced)</button>
+        <button class="filter-btn" onclick="filterLevel(event, 'C2')">C2 (Proficient)</button>
+    </div>
+
+    <div class="view-controls">
+        <button class="view-btn active" id="btn-grid" onclick="switchView('grid')">📄 List View</button>
+        <button class="view-btn" id="btn-flashcards" onclick="switchView('flashcards')">🗂️ Flashcards</button>
+    </div>
+
+    <!-- FLASHCARD VIEW -->
+    <div id="flashcard-view">
+        <div class="flashcard-scene" id="flashcard-scene" onclick="flipCard()">
+            <div class="flashcard-inner">
+                <div class="flashcard-face flashcard-front">
+                    <span class="topic-tag" id="fc-topic">Topic: General</span>
+                    <div class="word-container">
+                        <h2 class="word" id="fc-word">Word</h2>
+                        <span class="fc-word-form" id="fc-word-form">(Noun)</span>
+                    </div>
+                    <span id="fc-level" class="level-badge" style="margin-left: 0; margin-bottom: 1.5rem;">B2</span>
+                    <div class="meta-row">
+                        <button class="audio-btn" id="fc-audio" onclick="playAudioFromCard(event)" title="Listen to pronunciation">🔊</button>
+                    </div>
+                    <span class="flashcard-hint">Click card to flip</span>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                    <h3>Meaning & Usage</h3>
+                    <p class="definition" id="fc-definition">Definition goes here.</p>
+                    <p class="translation" id="fc-translation">Vietnamese goes here.</p>
+                    <div id="fc-example-container" style="width: 100%; margin-top: 1rem;">
+                        <!-- Examples will be injected here -->
+                    </div>
+                    <span class="flashcard-hint" style="left: 50%; transform: translateX(-50%);">Click card to flip back</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="flashcard-controls">
+            <button class="fc-btn" id="fc-prev" onclick="prevCard()">◀ Prev</button>
+            <span class="fc-counter" id="fc-counter">1 / X</span>
+            <button class="fc-btn" id="fc-next" onclick="nextCard()">Next ▶</button>
+            <div style="width: 2px; height: 24px; background: var(--border); margin: 0 0.5rem;"></div>
+            <button class="fc-btn" onclick="shuffleCards()" title="Shuffle Order">🔀 Shuffle</button>
+        </div>
+    </div>
+
+    <!-- GRID VIEW -->
+    <main id="grid-view">
+        <!-- Injected via JavaScript -->
+    </main>
+</div>
+
+<script>
+    const P1 = "The Davies Sisters", P2 = "Why We Need Silence", P3 = "The World of Sugar";
+    const V = (topic, level, word, form, phonetic, forms, def, translation, example, extraExample) => ({ topic, level, word, form, phonetic, forms, def, translation, example, extraExample });
+    const vocabBank = [
+        // --- PASSAGE 1: The Davies Sisters ---
+        V(P1,"C1","Amass","Verb","/əˈmæs/","N/A","To gather a large amount of something over time.","Tích lũy","...Gwendoline and Margaret Davies amassed one of the largest collections of... French paintings in Britain.","He amassed a fortune in business."),
+        V(P1,"C1","Inheritance","Noun","/ɪnˈherɪtəns/","V: Inherit","Money or property received from someone who has died.","Tài sản thừa kế","In 1907, when Gwendoline came into her inheritance...","She spent her inheritance on a house."),
+        V(P1,"C1","Philanthropic","Adjective","/ˌfɪlənˈθrɒpɪk/","N: Philanthropy","Seeking to help others, especially by giving money.","Từ thiện","...they chose to use their inheritance for cultural and philanthropic purposes.","The philanthropic foundation funds schools."),
+        V(P1,"C1","Upbringing","Noun","/ˈʌpbrɪŋɪŋ/","N/A","The way in which a child is cared for and taught.","Sự giáo dục, nuôi dạy","Their religious upbringing in rural Wales gave them a deep sense of social responsibility...","He had a strict upbringing."),
+        V(P1,"C1","Rigorously","Adverb","/ˈrɪɡərəslɪ/","Adj: Rigorous","In a very careful and thorough way.","Một cách nghiêm ngặt","...the sisters' education was rigorously geared toward such pursuits.","The theory was rigorously tested."),
+        V(P1,"C1","Geared toward","Phrase","/ɡɪəd təˈwɔːd/","V: Gear","Designed or organised for a particular purpose.","Hướng tới, nhằm vào","...the sisters' education was rigorously geared toward such pursuits.","The course is geared toward beginners."),
+        V(P1,"C1","Pursuit","Noun","/pəˈsjuːt/","V: Pursue","An activity that you do for interest or enjoyment.","Thú vui, hoạt động theo đuổi","...the sisters' education was rigorously geared toward such pursuits.","Reading is her favourite leisure pursuit."),
+        V(P1,"C2","Governess","Noun","/ˈɡʌvənəs/","N/A","A woman employed to teach children at their home.","Cô giáo dạy kèm tại gia","...they travelled extensively with their governess, Jane Blaker...","The governess taught the children French."),
+        V(P1,"C1","Coincide","Verb","/ˌkəʊɪnˈsaɪd/","N: Coincidence","To happen at the same time as something else.","Trùng khớp","...which roughly coincided with the dates of their inheritance.","Her holiday coincides with the festival."),
+        V(P1,"C1","Retain","Verb","/rɪˈteɪn/","N: Retention","To keep something.","Giữ lại","...Gwendoline and Margaret retained a far more active role in the process.","He retained his title for three years."),
+        V(P1,"C1","Secure","Verb","/sɪˈkjʊə/","Adj: Secure","To obtain something with effort.","Giành được, có được","Yet they initially made very few attempts to secure any such works.","She secured a place at university."),
+        V(P1,"C1","Means","Noun","/miːnz/","N/A","The money or resources a person has.","Khả năng tài chính","...if not beyond their means, then beyond what they were willing to pay for them.","The house is beyond our means."),
+        V(P1,"C1","Champion","Noun","/ˈtʃæmpiən/","V: Champion","A person who strongly supports a cause or idea.","Người ủng hộ nhiệt thành","...Hugh Blaker, as a champion of contemporary French art had a hand in the decision...","She is a champion of women's rights."),
+        V(P1,"C1","Have a hand in","Phrase","/hæv ə hænd ɪn/","N/A","To be involved in something.","Có phần tham gia vào","...Hugh Blaker... had a hand in the decision...","He had a hand in the design."),
+        V(P1,"C1","Bulk","Noun","/bʌlk/","N/A","The main or largest part of something.","Phần lớn","...the sisters amassed the bulk of their Impressionist collection...","The bulk of the work was done by hand."),
+        V(P1,"C1","Humanitarian","Adjective","/hjuːˌmænɪˈteəriən/","N/A","Concerned with improving people's lives and reducing suffering.","Nhân đạo","...to finance the safe passage of artists from occupied Belgium to Wales, as a humanitarian act...","The charity provides humanitarian aid."),
+        V(P1,"C1","Vibrant","Adjective","/ˈvaɪbrənt/","N: Vibrancy","Full of energy and life.","Sôi động","...establishing a vibrant artists' community in the area.","The city has a vibrant nightlife."),
+        V(P1,"C1","Canteen","Noun","/kænˈtiːn/","N/A","A place where food is served, especially to soldiers or workers.","Căng tin","...volunteer at a canteen for troops at Troyes...","They ate lunch in the factory canteen."),
+        V(P1,"C1","Tedious","Adjective","/ˈtiːdiəs/","N: Tedium","Boring and lasting too long.","Tẻ nhạt, chán ngắt","It was tedious and distressing work...","Filling in forms is tedious."),
+        V(P1,"C1","Distressing","Adjective","/dɪˈstresɪŋ/","V: Distress","Causing great worry or sadness.","Gây đau buồn","It was tedious and distressing work, which would have a permanent effect on Gwendoline's health.","The news was distressing."),
+        V(P1,"C1","Acquire","Verb","/əˈkwaɪə/","N: Acquisition","To get or buy something.","Có được, mua được","Here she acquired two works by Cézanne...","The museum acquired a rare painting."),
+        V(P1,"C1","Commentator","Noun","/ˈkɒmənteɪtə/","N: Comment","A person who gives opinions or analysis on a subject.","Nhà bình luận","Commentators have often described the sisters as unlikely pioneer collectors.","Political commentators discussed the speech."),
+        V(P1,"C1","Pioneer","Noun","/ˌpaɪəˈnɪə/","N/A","A person who is among the first to explore or develop something.","Người tiên phong","...unlikely pioneer collectors.","She was a pioneer of modern medicine."),
+        V(P1,"C1","Obliged","Adjective","/əˈblaɪdʒd/","N: Obligation","Having a duty to do something.","Có bổn phận","...they didn't feel obliged to follow fashionable tastes...","I felt obliged to help."),
+        V(P1,"B2","Adviser","Noun","/ədˈvaɪzə/","V: Advise","A person who gives advice.","Cố vấn","Although they relied on a trusted circle of advisers...","She is an adviser to the president."),
+        V(P1,"C1","Upheaval","Noun","/ʌpˈhiːvl/","N/A","A big change that causes trouble or confusion.","Biến động, xáo trộn","...faced with the poverty and social upheaval created by the First World War.","The war caused social upheaval."),
+        V(P1,"B2","Venue","Noun","/ˈvenjuː/","N/A","A place where an event is held.","Địa điểm tổ chức","...a conference center and venue for the Gregynog Festival of Music and Poetry.","The stadium is a popular concert venue."),
+        V(P1,"C1","Exclusively","Adverb","/ɪkˈskluːsɪvli/","Adj: Exclusive","Only; not including anything or anyone else.","Chỉ riêng, độc quyền","Her philanthropic pursuits then became focused almost exclusively on social causes...","The club is exclusively for members."),
+        V(P1,"C1","Routinely","Adverb","/ruːˈtiːnli/","Adj: Routine","Regularly, as a normal part of something.","Thường xuyên, như thường lệ","...such art was routinely ignored by individuals and institutions alike.","Passengers are routinely searched."),
+        V(P1,"C1","Donate","Verb","/dəʊˈneɪt/","N: Donation","To give something, such as money, to a cause.","Tặng, quyên góp","The Gwendoline and Margaret Davies collection, donated in 1951 and 1963 respectively...","He donated books to the library."),
+        V(P1,"C1","Legacy","Noun","/ˈleɡəsi/","N/A","Something left behind that continues to influence the future.","Di sản","...the sisters created a lasting and meaningful cultural legacy for the people of Wales and beyond.","The artist left a rich legacy."),
+
+        // --- PASSAGE 2: Why we need silence ---
+        V(P2,"C1","Attuned","Adjective","/əˈtjuːnd/","V: Attune","Sensitive and responsive to something.","Nhạy bén, thích nghi","Humans are finely attuned to noise, and for good reason.","She is attuned to her children's moods."),
+        V(P2,"C1","Evolutionary","Adjective","/ˌiːvəˈluːʃənri/","N: Evolution","Relating to the gradual development of living things over time.","Thuộc tiến hóa","From an evolutionary perspective, sounds give us vital information...","There is an evolutionary reason for fear."),
+        V(P2,"C1","Navigate","Verb","/ˈnævɪɡeɪt/","N: Navigation","To find your way through a place or situation.","Định hướng, di chuyển","...helping us navigate the world and avoid danger.","She navigated the busy streets easily."),
+        V(P2,"B2","Alter","Verb","/ˈɔːltə/","N: Alteration","To change something.","Thay đổi","...our internal chemistry alters in response to them.","The plan was altered at the last minute."),
+        V(P2,"B2","Tense","Verb","/tens/","Adj: Tense","(Of muscles) to become tight and stiff.","Căng lên","Our blood pressure goes up, muscles tense and glands release hormones...","His muscles tensed as he waited."),
+        V(P2,"C1","Hormone","Noun","/ˈhɔːməʊn/","N/A","A chemical substance made in the body that controls growth and other functions.","Hoóc-môn","...glands release hormones that prepare us for fight or flight.","Stress increases hormone levels."),
+        V(P2,"C1","Multitude","Noun","/ˈmʌltɪtjuːd/","N/A","A very large number of things.","Vô số","...those responses can lead to a multitude of health issues...","There are a multitude of reasons to exercise."),
+        V(P2,"C2","Cardiovascular","Adjective","/ˌkɑːdiəʊˈvæskjələ/","N/A","Relating to the heart and blood vessels.","Thuộc tim mạch","...from sleep disturbance to even cardiovascular disease.","Exercise improves cardiovascular health."),
+        V(P2,"C1","Designate","Verb","/ˈdezɪɡneɪt/","N: Designation","To officially name or describe something as something.","Chỉ định, xác định là","The World Health Organization has recently designated excessive noise as an 'underestimated threat'...","The area was designated a quiet zone."),
+        V(P2,"C1","Underestimated","Adjective","/ˌʌndərˈestɪmeɪtɪd/","V: Underestimate","Thought to be less serious or important than it really is.","Bị đánh giá thấp","...an 'underestimated threat' to public health...","The risks are often underestimated."),
+        V(P2,"C1","Decibel","Noun","/ˈdesɪbel/","N/A","A unit for measuring how loud a sound is.","Đề-xi-ben","...far more than the recommended 40 decibels of noise at night.","A jet engine produces over 100 decibels."),
+        V(P2,"C1","Consistently","Adverb","/kənˈsɪstəntli/","Adj: Consistent","In the same way over time; regularly.","Một cách liên tục, nhất quán","...at least 1 in 5 people consistently exposed to levels considered harmful to health.","She consistently scores high marks."),
+        V(P2,"C1","Muffle","Verb","/ˈmʌfl/","N/A","To make a sound quieter or less clear.","Làm giảm âm, bóp nghẹt","...alongside greenery that muffles sound.","Snow muffled the noise of the traffic."),
+        V(P2,"C1","Legislation","Noun","/ˌledʒɪsˈleɪʃn/","N/A","Laws considered together.","Pháp luật, đạo luật","...legislation has been approved to fine people who modify their vehicles to make them noisier.","New legislation protects workers."),
+        V(P2,"C1","Modify","Verb","/ˈmɒdɪfaɪ/","N: Modification","To change something slightly to improve it.","Sửa đổi, điều chỉnh","...fine people who modify their vehicles to make them noisier.","She modified the recipe."),
+        V(P2,"C2","Benign","Adjective","/bɪˈnaɪn/","N/A","Not harmful or dangerous.","Lành tính, vô hại","...these effects are benign and do not detract from the benefits of the experience...","The tumour was benign."),
+        V(P2,"C2","Detract from","Phrasal verb","/dɪˈtrækt frɒm/","N/A","To make something seem less good or valuable.","Làm giảm giá trị","...these effects are benign and do not detract from the benefits...","The noise detracted from the performance."),
+        V(P2,"C1","Perception","Noun","/pəˈsepʃn/","V: Perceive","The way you notice and understand things through the senses.","Nhận thức, tri giác","While some people experience altered perception in the tanks...","The drug alters perception."),
+        V(P2,"C1","Subtle","Adjective","/ˈsʌtl/","N: Subtlety","Not obvious; delicate and hard to notice.","Tinh tế, khó nhận ra","...involving subtle humming sounds and visual effects...","There was a subtle change in his voice."),
+        V(P2,"C2","Stimuli","Noun","/ˈstɪmjʊlaɪ/","Sing: Stimulus","Things that cause a reaction in a living thing.","Các kích thích","When you don't have external sensory stimuli coming in...","The baby responds to visual stimuli."),
+        V(P2,"C1","Void","Noun","/vɔɪd/","N/A","An empty space.","Khoảng trống","...the brain tries to fill the void to make sense of this dark and silent world.","The loss left a void in her life."),
+        V(P2,"C1","Meditative","Adjective","/ˈmedɪtətɪv/","N: Meditation","Calm and thoughtful, like a state of meditation.","Mang tính thiền định","...helps people reach a relaxed or meditative state.","She sat in a meditative silence."),
+        V(P2,"C1","Therapeutic","Adjective","/ˌθerəˈpjuːtɪk/","N: Therapy","Helping to treat or cure an illness or problem.","Có tác dụng trị liệu","...to further explore flotation tanks as a therapeutic tool...","Walking can be very therapeutic."),
+        V(P2,"B2","Recruit","Verb","/rɪˈkruːt/","N: Recruitment","To find people to take part in something.","Tuyển, chiêu mộ","...Feinstein and his colleagues recruited 50 people...","They recruited volunteers for the study."),
+        V(P2,"C1","Deprivation","Noun","/ˌdeprɪˈveɪʃn/","V: Deprive","The state of lacking something needed.","Sự thiếu hụt, tước đoạt","Less is known about what effects sensory deprivation can have on the brain.","Sleep deprivation affects concentration."),
+        V(P2,"C1","Recline","Verb","/rɪˈklaɪn/","N/A","To lean or lie back in a relaxed position.","Ngả người, tựa lưng","...relaxing on a chair which reclined.","The seat reclines for comfort."),
+        V(P2,"C1","Advocate","Noun","/ˈædvəkət/","V: Advocate","A person who publicly supports an idea.","Người ủng hộ","Neurobiologist Tal Dotan Ben-Soussan is also an advocate of silence as a therapy.","He is an advocate of healthy eating."),
+        V(P2,"C1","Adequate","Adjective","/ˈædɪkwət/","N/A","Enough or good enough for a purpose.","Thích đáng, đủ","...so we can provide [a more] adequate response.","The room was adequate for our needs."),
+        V(P2,"C2","Volition","Noun","/vəˈlɪʃn/","N/A","The power to make your own choices or decisions.","Ý chí, sự tự nguyện","...volition and intentionality is important...","She left of her own volition."),
+        V(P2,"C1","Concede","Verb","/kənˈsiːd/","N: Concession","To admit that something is true, often reluctantly.","Thừa nhận","...also concedes that some people may not benefit from silence...","He conceded that he had made a mistake."),
+        V(P2,"C1","Heightened","Adjective","/ˈhaɪtnd/","V: Heighten","Increased or stronger than usual.","Tăng cao","...particularly those who are in a heightened state of stress.","Security was heightened after the attack."),
+        V(P2,"C1","Attainable","Adjective","/əˈteɪnəbl/","V: Attain","Possible to reach or achieve.","Có thể đạt được","...silence is more attainable in everyday life than people think.","Set goals that are attainable."),
+
+        // --- PASSAGE 3: The World of Sugar ---
+        V(P3,"C1","Subsidise","Verb","/ˈsʌbsɪdaɪz/","N: Subsidy","To give financial support to keep prices low.","Trợ cấp","It has also been massively subsidised and sold at artificially low prices on world markets...","The government subsidises farmers."),
+        V(P3,"C1","Livelihood","Noun","/ˈlaɪvlihʊd/","N/A","The way that a person earns money to live.","Kế sinh nhai","...threatening the livelihood of producers of cane sugar.","Fishing is their only livelihood."),
+        V(P3,"C1","Plantation","Noun","/plænˈteɪʃn/","V: Plant","A large farm where crops such as sugar are grown.","Đồn điền","...their own slavery-dependent colonial plantations.","He worked on a tea plantation."),
+        V(P3,"C1","Abolition","Noun","/ˌæbəˈlɪʃn/","V: Abolish","The official ending of a system or practice.","Sự bãi bỏ","Following the abolition of slavery in the British Empire...","The abolition of the tax pleased everyone."),
+        V(P3,"C1","Regime","Noun","/reɪˈʒiːm/","N/A","A system or way of organising something, such as work.","Chế độ","...investigating the wide range of labour regimes associated with growing sugar.","The farm used a harsh labour regime."),
+        V(P3,"C2","Labour-intensive","Adjective","/ˌleɪbər ɪnˈtensɪv/","N/A","Needing a lot of workers or effort.","Đòi hỏi nhiều sức lao động","...in an extraordinarily labour-intensive way by small farmers.","Picking tea is labour-intensive work."),
+        V(P3,"C1","Continuity","Noun","/ˌkɒntɪˈnjuːəti/","Adj: Continuous","The state of continuing without change or interruption.","Sự liên tục","The World of Sugar is also a story of similarity and continuity in sugar cultivation.","The new manager ensured continuity."),
+        V(P3,"C1","Cultivation","Noun","/ˌkʌltɪˈveɪʃn/","V: Cultivate","The growing of crops.","Việc canh tác","...similarity and continuity in sugar cultivation.","Rice cultivation needs plenty of water."),
+        V(P3,"C1","Brutal","Adjective","/ˈbruːtl/","N: Brutality","Very cruel and violent, or extremely harsh.","Tàn bạo, khắc nghiệt","Cane cutting... remains a poorly paid and brutal business...","They worked in brutal heat."),
+        V(P3,"C1","Dynasty","Noun","/ˈdɪnəsti/","N/A","A family that holds power or influence for a long time.","Triều đại, dòng họ","This is also a history of capitalists and sugar dynasties...","The family built a business dynasty."),
+        V(P3,"C2","Bourgeoisie","Noun","/ˌbʊəʒwɑːˈziː/","N/A","The middle and wealthy business class.","Giai cấp tư sản","...a powerful sugar bourgeoisie played a major role in politics...","The bourgeoisie held great economic power."),
+        V(P3,"C1","Profound","Adjective","/prəˈfaʊnd/","N: Profundity","Very great or deep in effect.","Sâu sắc","Great firms and great interests have had profound influence on the policies of states.","The film had a profound effect on me."),
+        V(P3,"C1","Inevitably","Adverb","/ɪnˈevɪtəbli/","Adj: Inevitable","In a way that cannot be avoided.","Tất yếu","...it was inevitably the poor countries which came off worse.","Prices inevitably rise over time."),
+        V(P3,"C2","Subtlety","Noun","/ˈsʌtlti/","Adj: Subtle","The quality of being delicate and not obvious.","Sự tinh tế","All this is explored by Bosma with wonderful subtlety and control.","She handled the issue with subtlety."),
+        V(P3,"C1","Extraction","Noun","/ɪkˈstrækʃn/","V: Extract","The process of removing something from a source.","Sự chiết xuất","It also involved the extraction, close to the place of harvest, of sucrose from the sugar plant...","The extraction of oil is costly."),
+        V(P3,"C1","Refinement","Noun","/rɪˈfaɪnmənt/","V: Refine","The process of removing impurities from a substance.","Sự tinh chế","...the separation of sugar from other materials in a process known as refinement.","The refinement of crude oil takes time."),
+        V(P3,"C1","Entail","Verb","/ɪnˈteɪl/","N/A","To involve something as a necessary part or result.","Kéo theo, đòi hỏi","The growth of the industry entailed a very rapid diffusion of ideas and techniques...","The job entails long hours."),
+        V(P3,"C2","Diffusion","Noun","/dɪˈfjuːʒn/","V: Diffuse","The spreading of ideas or substances widely.","Sự lan truyền","...a very rapid diffusion of ideas and techniques from one country to another.","The diffusion of technology changed society."),
+        V(P3,"B2","Dense","Adjective","/dens/","N: Density","Closely packed together.","Dày đặc","Cuba... developed an extraordinarily dense system of railways...","The city has a dense population."),
+        V(P3,"C1","Irrigation","Noun","/ˌɪrɪˈɡeɪʃn/","V: Irrigate","The supply of water to land for crops.","Hệ thống tưới tiêu","...new techniques, varieties, fertilisers, irrigation systems and much more...","Irrigation helped farmers grow rice."),
+        V(P3,"C2","Gleaming","Adjective","/ˈɡliːmɪŋ/","V: Gleam","Shining brightly.","Sáng bóng, lấp lánh","...have turned gleaming white sugar into a ubiquitous chemical.","The gleaming floor was spotless."),
+        V(P3,"C2","Ubiquitous","Adjective","/juːˈbɪkwɪtəs/","N/A","Seeming to be everywhere.","Có mặt khắp nơi","...turned gleaming white sugar into a ubiquitous chemical.","Smartphones are ubiquitous today."),
+        V(P3,"C1","Appalling","Adjective","/əˈpɔːlɪŋ/","V: Appal","Shocking and very bad.","Khủng khiếp, tồi tệ","In the face of appalling obstruction from the sugar industry...","The conditions were appalling."),
+        V(P3,"C1","Obstruction","Noun","/əbˈstrʌkʃn/","V: Obstruct","The act of blocking progress.","Sự cản trở","...appalling obstruction from the sugar industry to attempts to reduce consumption...","Police charged him with obstruction."),
+        V(P3,"C1","Obesity","Noun","/əʊˈbiːsəti/","Adj: Obese","The condition of being very overweight.","Bệnh béo phì","...when it comes to obesity, of trying to blame fats...","Obesity is a growing health problem."),
+        V(P3,"C2","Enzymatic","Adjective","/ˌenzɪˈmætɪk/","N: Enzyme","Relating to enzymes, which speed up chemical reactions.","Thuộc enzym","High-fructose corn syrup made from maize using an enzymatic process invented in Japan...","Digestion is an enzymatic process."),
+        V(P3,"C1","Outburst","Noun","/ˈaʊtbɜːst/","N/A","A sudden strong expression of emotion.","Sự bộc phát","Bosma avoids outbursts of emotion, celebratory or critical...","His angry outburst shocked everyone."),
+        V(P3,"C2","Celebratory","Adjective","/ˌselɪˈbreɪtəri/","V: Celebrate","Showing joy about a special event or success.","Mang tính ăn mừng","...outbursts of emotion, celebratory or critical...","They shared a celebratory dinner."),
+        V(P3,"C1","Dominate","Verb","/ˈdɒmɪneɪt/","N: Domination","To be the most important or powerful part.","Chiếm ưu thế","...this type of sugar production dominated in South Asia and Latin America.","Tourism dominates the local economy."),
+        V(P3,"B2","Fertiliser","Noun","/ˈfɜːtəlaɪzə/","V: Fertilise","A substance added to soil to help plants grow.","Phân bón","...new techniques, varieties, fertilisers, irrigation systems...","Farmers use fertiliser on their crops."),
+        V(P3,"C2","Sweet-toothed","Adjective","/ˌswiːt ˈtuːθt/","N/A","Having a great liking for sweet foods.","Thích đồ ngọt","The sweet-toothed British first bought cane sugar from their own slavery-dependent colonial plantations.","My sweet-toothed brother loves cake."),
+        V(P3,"C1","Come off worse","Phrase","/kʌm ɒf wɜːs/","N/A","To lose or end up in a worse position in a contest.","Chịu thiệt, thất thế","...it was inevitably the poor countries which came off worse.","In the argument, she came off worse."),
+    ];
+
+    // --- State and Filtering Logic ---
+    let currentTopic = 'all';
+    let currentLevel = 'all';
+    let searchQuery = '';
+
+    function handleSearch() {
+        searchQuery = document.getElementById('search-input').value.toLowerCase();
+        applyFilters();
+    }
+
+    function filterTopic(event, topicName) {
+        document.querySelectorAll('#topic-filters .filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        currentTopic = topicName;
+        applyFilters();
+    }
+
+    function filterLevel(event, levelName) {
+        document.querySelectorAll('#level-filters .filter-btn').forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+        currentLevel = levelName;
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const allCards = document.querySelectorAll('.vocab-card');
+        allCards.forEach(card => {
+            const cardWord = card.querySelector('.word').textContent.toLowerCase();
+            const cardDef = card.querySelector('.definition').textContent.toLowerCase();
+            const cardTrans = card.querySelector('.translation').textContent.toLowerCase();
+            
+            const matchTopic = (currentTopic === 'all' || card.getAttribute('data-topic') === currentTopic);
+            const matchLevel = (currentLevel === 'all' || card.getAttribute('data-level') === currentLevel);
+            const matchSearch = (searchQuery === '' || cardWord.includes(searchQuery) || cardDef.includes(searchQuery) || cardTrans.includes(searchQuery));
+            
+            if (matchTopic && matchLevel && matchSearch) {
+                card.classList.remove('hidden');
+            } else {
+                card.classList.add('hidden');
+            }
+        });
+
+        if(document.getElementById('flashcard-view').style.display === 'flex') {
+             extractDataFromGrid();
+             currentCardIndex = 0;
+             updateFlashcardUI();
+        }
+    }
+
+    // --- DOM Injection ---
+    function renderGrid() {
+        const grid = document.getElementById('grid-view');
+        grid.innerHTML = '';
+        vocabBank.forEach(item => {
+            const article = document.createElement('article');
+            article.className = 'vocab-card';
+            article.setAttribute('data-topic', item.topic);
+            article.setAttribute('data-level', item.level);
+            
+            article.innerHTML = `
+                <div class="word-header">
+                    <div class="word-main">
+                        <span class="word">${item.word}</span>
+                        <span class="word-form-main">(${item.form})</span>
+                        <span class="level-badge badge-${item.level.toLowerCase()}">${item.level}</span>
+                        <button class="audio-btn" onclick="playAudio('${item.word.replace(/'/g, "\\'")}')" title="Listen to pronunciation">🔊</button>
+                    </div>
+                    <div class="meta-info">
+                        <span class="phonetic">${item.phonetic}</span>
+                    </div>
+                </div>
+                <div class="word-families"><strong>Word Forms:</strong> ${item.forms}</div>
+                <span class="topic-tag">${item.topic}</span>
+                <p class="definition"><strong>Definition:</strong> ${item.def}</p>
+                <p class="translation"><strong>Vietnamese:</strong> ${item.translation}</p>
+                
+                <div class="example-box">
+                    <span>Reading Context</span>"${item.example}"
+                </div>
+                <div class="example-box extra-example">
+                    <span>General Example</span>"${item.extraExample}"
+                </div>
+            `;
+            grid.appendChild(article);
+        });
+    }
+
+    // Initialize Grid
+    renderGrid();
+
+    // --- Audio Synthesis ---
+    function playAudio(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-GB';
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        } else {
+            alert("Sorry, your browser doesn't support text-to-speech pronunciation.");
+        }
+    }
+
+    function playAudioFromCard(event) {
+        event.stopPropagation();
+        const word = document.getElementById('fc-word').textContent;
+        playAudio(word);
+    }
+
+    // --- View Toggling ---
+    function switchView(viewName) {
+        const gridView = document.getElementById('grid-view');
+        const flashcardView = document.getElementById('flashcard-view');
+        const btnGrid = document.getElementById('btn-grid');
+        const btnFlashcards = document.getElementById('btn-flashcards');
+
+        if (viewName === 'grid') {
+            gridView.style.display = 'grid';
+            flashcardView.style.display = 'none';
+            btnGrid.classList.add('active');
+            btnFlashcards.classList.remove('active');
+        } else {
+            gridView.style.display = 'none';
+            flashcardView.style.display = 'flex';
+            btnFlashcards.classList.add('active');
+            btnGrid.classList.remove('active');
+            
+            extractDataFromGrid();
+            currentCardIndex = 0;
+            updateFlashcardUI();
+        }
+    }
+
+    // --- Flashcard Logic ---
+    let flashcardData = [];
+    let currentCardIndex = 0;
+    const flashcardScene = document.getElementById('flashcard-scene');
+
+    function extractDataFromGrid() {
+        flashcardData = [];
+        vocabBank.forEach(item => {
+            const word = item.word.toLowerCase();
+            const def = item.def.toLowerCase();
+            const trans = item.translation.toLowerCase();
+            
+            const matchTopic = (currentTopic === 'all' || item.topic === currentTopic);
+            const matchLevel = (currentLevel === 'all' || item.level === currentLevel);
+            const matchSearch = (searchQuery === '' || word.includes(searchQuery) || def.includes(searchQuery) || trans.includes(searchQuery));
+            
+            if (matchTopic && matchLevel && matchSearch) {
+                flashcardData.push(item);
+            }
+        });
+    }
+
+    function updateFlashcardUI() {
+        if (flashcardData.length === 0) {
+            document.getElementById('fc-word').textContent = "No Match";
+            document.getElementById('fc-word-form').textContent = "";
+            document.getElementById('fc-level').style.display = 'none';
+            document.getElementById('fc-definition').textContent = "";
+            document.getElementById('fc-translation').textContent = "";
+            document.getElementById('fc-example-container').innerHTML = "";
+            document.getElementById('fc-counter').textContent = "0 / 0";
+            document.getElementById('fc-prev').disabled = true;
+            document.getElementById('fc-next').disabled = true;
+            return;
+        }
+
+        const data = flashcardData[currentCardIndex];
+        flashcardScene.classList.remove('is-flipped');
+        
+        setTimeout(() => {
+            document.getElementById('fc-word').textContent = data.word;
+            document.getElementById('fc-word-form').textContent = `(${data.form})`;
+            
+            const levelBadge = document.getElementById('fc-level');
+            levelBadge.textContent = data.level;
+            levelBadge.className = `level-badge badge-${data.level.toLowerCase()}`;
+            levelBadge.style.display = 'inline-block';
+            
+            document.getElementById('fc-topic').textContent = `Topic: ${data.topic}`;
+            document.getElementById('fc-definition').textContent = data.def;
+            document.getElementById('fc-translation').textContent = data.translation;
+            
+            const examplesHTML = `
+                <div class="word-families" style="margin-bottom: 1rem; width: 100%; text-align: center; border: 1px dashed var(--border); padding: 0.5rem; border-radius: 6px; font-size: 0.85rem; color: #475569;">
+                    <strong style="color: var(--accent);">Phonetic:</strong> ${data.phonetic} &nbsp;|&nbsp; <strong style="color: var(--accent);">Word Forms:</strong> ${data.forms}
+                </div>
+                <div class="example-box" style="margin-bottom: 0.5rem; background-color: var(--primary-light); padding: 1rem; border-left: 4px solid var(--accent); border-radius: 4px; font-size: 0.95rem; color: var(--text-main);">
+                    <span style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); margin-bottom: 0.25rem; font-weight: bold;">Reading Context</span>"${data.example}"
+                </div>
+                <div class="example-box extra-example" style="background-color: #f1f5f9; padding: 1rem; border-left: 4px solid #64748b; border-radius: 4px; font-size: 0.95rem; color: var(--text-main);">
+                    <span style="display: block; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.25rem; font-weight: bold;">General Example</span>"${data.extraExample}"
+                </div>
+            `;
+            document.getElementById('fc-example-container').innerHTML = examplesHTML;
+            
+            document.getElementById('fc-counter').textContent = `${currentCardIndex + 1} / ${flashcardData.length}`;
+            
+            document.getElementById('fc-prev').disabled = currentCardIndex === 0;
+            document.getElementById('fc-next').disabled = currentCardIndex === flashcardData.length - 1;
+        }, 150);
+    }
+
+    function flipCard() { flashcardScene.classList.toggle('is-flipped'); }
+    function nextCard() { if (currentCardIndex < flashcardData.length - 1) { currentCardIndex++; updateFlashcardUI(); } }
+    function prevCard() { if (currentCardIndex > 0) { currentCardIndex--; updateFlashcardUI(); } }
+    
+    function shuffleCards() {
+        for (let i = flashcardData.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [flashcardData[i], flashcardData[j]] = [flashcardData[j], flashcardData[i]];
+        }
+        currentCardIndex = 0;
+        updateFlashcardUI();
+    }
+</script>
+</body>
+</html>
