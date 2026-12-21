@@ -1043,5 +1043,84 @@
             `;
         }
     </script>
+<!-- QNAV -->
+<style>
+#qnav{position:fixed;left:14px;bottom:14px;z-index:60;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#qnav-toggle{display:flex;align-items:center;gap:8px;background:#1e293b;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3);cursor:pointer}
+#qnav-panel{position:absolute;left:0;bottom:52px;width:min(320px,calc(100vw - 28px));max-height:65vh;overflow:auto;background:#fff;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px}
+#qnav-panel[hidden]{display:none}
+#qnav-head{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;color:#0f172a;margin-bottom:8px}
+#qnav-close{border:0;background:transparent;font-size:20px;line-height:1;cursor:pointer;color:#64748b}
+#qnav-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.qn-chip{border:2px solid #94a3b8;background:#fff;color:#334155;border-radius:8px;height:34px;font-weight:700;font-size:13px;cursor:pointer;padding:0}
+.qn-chip.done{background:#dbeafe;border-color:#3b82f6;color:#1e40af}
+.qn-chip.ok{background:#dcfce7;border-color:#16a34a;color:#166534}
+.qn-chip.bad{background:#fee2e2;border-color:#dc2626;color:#991b1b}
+#qnav-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#475569;margin-top:10px}
+#qnav-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:2px solid;margin-right:4px;vertical-align:-1px}
+#qnav-next{display:none;margin-top:10px;width:100%;border:0;border-radius:8px;background:#dc2626;color:#fff;font-weight:700;padding:8px;cursor:pointer;font-size:13px}
+.qn-flash{outline:3px solid #f59e0b;outline-offset:6px;border-radius:6px;transition:outline-color .3s}
+@media print{#qnav{display:none!important}}
+</style>
+<div id="qnav"><div id="qnav-panel" hidden><div id="qnav-head"><span id="qnav-title">Question list</span><button type="button" id="qnav-close" aria-label="Close">&times;</button></div><div id="qnav-grid"></div><div id="qnav-legend"></div><button type="button" id="qnav-next">Next incorrect question &rarr;</button></div><button type="button" id="qnav-toggle"></button></div>
+<script>
+(function () {
+    var graded = false, badPtr = -1;
+    var panel = document.getElementById('qnav-panel'), grid = document.getElementById('qnav-grid');
+    var toggle = document.getElementById('qnav-toggle'), nextBtn = document.getElementById('qnav-next');
+    function items() { return Array.prototype.filter.call(document.querySelectorAll('.q-item'), function (i) { return !i.classList.contains('hidden-by-filter'); }); }
+    function state(it) {
+        if (graded) {
+            if (it.querySelector('.correction-area svg.text-green-600')) return 'ok';
+            if (it.querySelector('.correction-area svg.text-red-600')) return 'bad';
+        }
+        var t = it.querySelector('input[type="text"]'); if (t) return t.value.trim() ? 'done' : 'todo';
+        if (it.querySelector('input[type="radio"]:checked')) return 'done';
+        var s = it.querySelector('select'); if (s) return s.value ? 'done' : 'todo';
+        return 'todo';
+    }
+    function render() {
+        var its = items(), c = { todo: 0, done: 0, ok: 0, bad: 0 };
+        grid.innerHTML = '';
+        its.forEach(function (it, idx) {
+            var st = state(it); c[st]++;
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'qn-chip ' + st; b.textContent = idx + 1;
+            b.title = 'Question ' + (idx + 1);
+            b.onclick = function () {
+                if (it.scrollIntoView) it.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                it.classList.add('qn-flash'); setTimeout(function () { it.classList.remove('qn-flash'); }, 1600);
+                if (window.innerWidth < 700) panel.hidden = true;
+            };
+            grid.appendChild(b);
+        });
+        var total = its.length;
+        if (graded) {
+            toggle.innerHTML = '&#10003; ' + c.ok + ' &nbsp;&#10007; ' + c.bad;
+            document.getElementById('qnav-title').textContent = 'Results: ' + c.ok + '/' + total + ' correct';
+            document.getElementById('qnav-legend').innerHTML = '<span><i style="border-color:#16a34a;background:#dcfce7"></i>Correct (' + c.ok + ')</span><span><i style="border-color:#dc2626;background:#fee2e2"></i>Incorrect (' + c.bad + ')</span>';
+            nextBtn.style.display = c.bad ? 'block' : 'none';
+        } else {
+            toggle.textContent = 'Questions ' + c.done + '/' + total;
+            document.getElementById('qnav-title').textContent = 'Question list (' + c.done + '/' + total + ' answered)';
+            document.getElementById('qnav-legend').innerHTML = '<span><i style="border-color:#94a3b8;background:#fff"></i>Not answered (' + c.todo + ')</span><span><i style="border-color:#3b82f6;background:#dbeafe"></i>Answered (' + c.done + ')</span>';
+            nextBtn.style.display = 'none';
+        }
+    }
+    var timer = null;
+    function later() { clearTimeout(timer); timer = setTimeout(render, 80); }
+    toggle.onclick = function () { panel.hidden = !panel.hidden; };
+    document.getElementById('qnav-close').onclick = function () { panel.hidden = true; };
+    nextBtn.onclick = function () {
+        var bad = grid.querySelectorAll('.qn-chip.bad'); if (!bad.length) return;
+        badPtr = (badPtr + 1) % bad.length; bad[badPtr].click(); panel.hidden = false;
+    };
+    document.addEventListener('input', later); document.addEventListener('change', later);
+    var g = window.gradeTest;
+    if (typeof g === 'function') window.gradeTest = function () { try { return g.apply(this, arguments); } finally { graded = true; badPtr = -1; setTimeout(render, 60); } };
+    var f = window.filterLevels;
+    if (typeof f === 'function') window.filterLevels = function () { var r = f.apply(this, arguments); render(); return r; };
+    render();
+})();
+</script>
 </body>
 </html>
