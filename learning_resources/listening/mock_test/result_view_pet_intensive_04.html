@@ -117,6 +117,24 @@
         <div class="w-full md:w-1/2 flex flex-col border-r-2 border-pink-200 bg-white relative h-full">
             
             <!-- Sticky Audio Player -->
+            <div class="bg-pink-50 border-b border-pink-200 px-3 py-2 shrink-0">
+                <div class="flex items-center gap-1.5 bg-white rounded-full border border-pink-200 shadow-sm p-1 pr-2">
+                    <button type="button" id="ap-btn-play-pause" class="w-12 h-12 rounded-full bg-[#be185d] text-white flex items-center justify-center hover:bg-pink-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pink-600 shrink-0" aria-label="Play or pause">
+                        <svg id="ap-icon-play" class="h-6 w-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+                        <svg id="ap-icon-pause" class="h-6 w-6 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+                    </button>
+                    <button type="button" id="ap-btn-rewind" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600" aria-label="Rewind 5 seconds" title="Rewind 5 seconds">−5s</button>
+                    <button type="button" id="ap-btn-forward" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600" aria-label="Forward 5 seconds" title="Forward 5 seconds">+5s</button>
+                    <span id="ap-time-current" class="text-xs tabular-nums text-pink-800 shrink-0">0:00</span>
+                    <div class="flex-1 min-w-0 flex"><input type="range" id="ap-audio-progress" value="0" min="0" max="100" step="1" aria-label="Audio position"></div>
+                    <span id="ap-time-total" class="text-xs tabular-nums text-pink-800 shrink-0">0:00</span>
+                    <select id="ap-audio-speed" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600 bg-pink-50 cursor-pointer" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
+                </div>
+            </div>
+
+            <!-- Old controls, hidden: existing page scripts still use them -->
+<div hidden>
+<!-- Sticky Audio Player -->
             <div class="bg-pink-50 p-4 border-b border-pink-200 audio-controls-container z-10 shrink-0">
                 <h3 class="font-bold text-pink-900 mb-2 flex justify-between items-center">
                     <span>Listening Audio Track</span>
@@ -130,6 +148,8 @@
                     </audio>
                     <button onclick="skipAudio(5)" class="text-xs bg-white border border-pink-300 hover:bg-pink-100 text-[#be185d] px-3 py-2 rounded font-bold transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-pink-300">+5s ⏩</button>
                 </div>
+            </div>
+
             </div>
 
             <!-- Scrollable Transcript -->
@@ -905,5 +925,34 @@
         });
 
     </script>
+<style>
+#ap-audio-progress{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:#fbcfe8;cursor:pointer;position:static;opacity:1}
+#ap-audio-progress::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:#be185d;margin:0}
+#ap-audio-progress::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#be185d}
+</style>
+<script>
+(function () {
+    const audio = document.querySelector('audio');
+    const $ = id => document.getElementById('ap-' + id);
+    const progress = $('audio-progress');
+    const fmt = t => isFinite(t) ? Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') : '0:00';
+    function update() {
+        if (isFinite(audio.duration)) progress.max = audio.duration;
+        progress.value = audio.currentTime;
+        $('time-current').textContent = fmt(audio.currentTime);
+        $('time-total').textContent = fmt(audio.duration);
+        $('icon-play').classList.toggle('hidden', !audio.paused);
+        $('icon-pause').classList.toggle('hidden', audio.paused);
+    }
+    ['loadedmetadata', 'durationchange', 'timeupdate', 'play', 'pause', 'ended'].forEach(e => audio.addEventListener(e, update));
+    const skip = s => { audio.currentTime = Math.min(Math.max(audio.currentTime + s, 0), isFinite(audio.duration) ? audio.duration : Infinity); };
+    $('btn-play-pause').addEventListener('click', () => audio.paused ? audio.play() : audio.pause());
+    $('btn-rewind').addEventListener('click', () => skip(-5));
+    $('btn-forward').addEventListener('click', () => skip(5));
+    progress.addEventListener('input', () => { audio.currentTime = progress.value; });
+    $('audio-speed').addEventListener('change', e => { audio.playbackRate = Number(e.target.value); });
+    update();
+})();
+</script>
 </body>
 </html>

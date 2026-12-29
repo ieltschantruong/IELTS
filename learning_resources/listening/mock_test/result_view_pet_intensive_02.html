@@ -120,23 +120,18 @@
         
         <div class="w-1/2 h-full flex flex-col bg-white border-r border-gray-300 relative z-10 shadow-[2px_0_10px_rgba(0,0,0,0.05)]">
             
-            <div class="h-20 bg-pink-50 border-b border-pink-200 p-4 shrink-0 flex flex-col justify-center">
-                <div class="flex items-center gap-4">
-                    <button id="btn-play-pause" class="w-10 h-10 rounded-full bg-[#be185d] text-white flex items-center justify-center hover:bg-pink-700 focus:outline-none shadow-md shrink-0">
-                        <svg id="icon-play" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 ml-1" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
-                        </svg>
-                        <svg id="icon-pause" xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 hidden" viewBox="0 0 20 20" fill="currentColor">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zM7 8a1 1 0 012 0v4a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v4a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
-                        </svg>
+            <div class="bg-pink-50 border-b border-pink-200 px-3 py-2 shrink-0">
+                <div class="flex items-center gap-1.5 bg-white rounded-full border border-pink-200 shadow-sm p-1 pr-2">
+                    <button type="button" id="btn-play-pause" class="w-12 h-12 rounded-full bg-[#be185d] text-white flex items-center justify-center hover:bg-pink-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-pink-600 shrink-0" aria-label="Play or pause">
+                        <svg id="icon-play" class="h-6 w-6 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+                        <svg id="icon-pause" class="h-6 w-6 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
                     </button>
-                    <div class="flex-1 flex flex-col justify-center">
-                        <div class="flex justify-between text-xs font-bold text-pink-800 mb-1">
-                            <span id="time-current">0:00</span>
-                            <span id="time-total">0:00</span>
-                        </div>
-                        <input type="range" id="audio-progress" value="0" min="0" max="100" step="1">
-                    </div>
+                    <button type="button" id="btn-rewind" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600" aria-label="Rewind 5 seconds" title="Rewind 5 seconds">−5s</button>
+                    <button type="button" id="btn-forward" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600" aria-label="Forward 5 seconds" title="Forward 5 seconds">+5s</button>
+                    <span id="time-current" class="text-xs tabular-nums text-pink-800 shrink-0">0:00</span>
+                    <div class="flex-1 min-w-0 flex"><input type="range" id="audio-progress" value="0" min="0" max="100" step="1" aria-label="Audio position"></div>
+                    <span id="time-total" class="text-xs tabular-nums text-pink-800 shrink-0">0:00</span>
+                    <select id="audio-speed" class="h-8 min-w-[2rem] px-1.5 shrink-0 rounded-full text-xs font-bold text-pink-800 hover:bg-pink-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-pink-600 bg-pink-50 cursor-pointer" aria-label="Playback speed" title="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select>
                 </div>
             </div>
 
@@ -840,6 +835,26 @@
         progress.addEventListener('input', () => {
             audio.currentTime = progress.value;
         });
+
+        // Rewind / forward 5 seconds
+        function skip(seconds) {
+            const end = isNaN(audio.duration) ? Infinity : audio.duration;
+            audio.currentTime = Math.min(Math.max(audio.currentTime + seconds, 0), end);
+        }
+        document.getElementById('btn-rewind').addEventListener('click', () => skip(-5));
+        document.getElementById('btn-forward').addEventListener('click', () => skip(5));
+
+        // Playback speed
+        document.getElementById('audio-speed').addEventListener('change', (e) => {
+            audio.playbackRate = Number(e.target.value);
+        });
+
+        // Keep the play/pause icon correct, including when the audio ends
+        function syncPlayIcon() {
+            iconPlay.classList.toggle('hidden', !audio.paused);
+            iconPause.classList.toggle('hidden', audio.paused);
+        }
+        ['play', 'pause', 'ended'].forEach(ev => audio.addEventListener(ev, syncPlayIcon));
 
         btnPlayPause.addEventListener('click', () => {
             if (audio.paused) {
